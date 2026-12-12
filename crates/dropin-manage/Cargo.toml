@@ -1,0 +1,11 @@
+[package]
+name = "dropin-manage"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Installed software discovery and removal for Dropin"
+
+[dependencies]
+base64 = "0.22"
+dropin-core = { workspace = true }
+serde = { workspace = true }

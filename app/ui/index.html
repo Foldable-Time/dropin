@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Dropin</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="ambient"></div>
+
+  <div id="drop" class="drop">
+    <div class="drop-inner" data-i18n="drop.hint">Release to inspect this package</div>
+  </div>
+
+  <div id="app">
+    <header id="titlebar" data-tauri-drag-region>
+      <div class="win-controls" id="win-controls">
+        <button id="win-close" class="win-btn close" data-i18n-title="win.close">
+          <svg viewBox="0 0 10 10">
+            <path d="M2.2 2.2l5.6 5.6M7.8 2.2L2.2 7.8" />
+          </svg>
+        </button>
+        <button id="win-min" class="win-btn min" data-i18n-title="win.minimize">
+          <svg viewBox="0 0 10 10"><path d="M2.2 5h5.6" /></svg>
+        </button>
+        <button id="win-max" class="win-btn max" data-i18n-title="win.maximize">
+          <svg viewBox="0 0 10 10">
+            <rect x="2.3" y="2.3" width="5.4" height="5.4" rx="1" />
+          </svg>
+        </button>
+      </div>
+      <div class="win-title" data-tauri-drag-region>Dropin</div>
+    </header>
+
+    <nav id="mode-nav" class="mode-nav hidden">
+      <button id="tab-installed" class="mode-tab" data-i18n="nav.installed">Installed</button>
+      <button id="tab-install" class="mode-tab" data-i18n="nav.install">Install</button>
+    </nav>
+
+    <section id="screen-installed" class="screen hidden">
+      <header class="manage-head">
+        <div class="manage-title">
+          <h1 data-i18n="manage.title">Installed software</h1>
+          <p id="manage-count" class="dim"></p>
+        </div>
+        <div class="manage-tools">
+          <label class="search">
+            <span id="manage-search-icon" class="search-icon"></span>
+            <input id="manage-search" type="search" spellcheck="false"
+                   data-i18n-placeholder="manage.search" />
+          </label>
+          <button id="manage-refresh" class="icon-btn" data-i18n-title="manage.refresh">
+            <span id="manage-refresh-icon"></span>
+          </button>
+        </div>
+      </header>
+
+      <div class="manage-chips">
+        <button class="chip active" data-source="all" data-i18n="manage.all">All</button>
+        <button class="chip" data-source="apt">APT</button>
+        <button class="chip" data-source="flatpak">Flatpak</button>
+        <button class="chip" data-source="snap">Snap</button>
+        <button class="chip" data-source="appimage">AppImage</button>
+        <span class="grow"></span>
+        <label class="check small">
+          <input id="manage-all-packages" type="checkbox" />
+          <span data-i18n="manage.allPackages">Show all packages</span>
+        </label>
+      </div>
+
+      <div id="manage-list" class="manage-list"></div>
+
+      <div id="manage-empty" class="manage-empty hidden">
+        <div class="manage-empty-icon">
+          <svg viewBox="0 0 512 512" aria-hidden="true">
+            <path d="M234.5 5.7c13.9-5 29.1-5 43.1 0l192 68.6C495 83.4 512 107.5 512 134.6l0 242.9c0 27-17 51.2-42.5 60.3l-192 68.6c-13.9 5-29.1 5-43.1 0l-192-68.6C17 428.6 0 404.5 0 377.4L0 134.6c0-27 17-51.2 42.5-60.3l192-68.6zM256 66L82.3 128 256 190l173.7-62L256 66zm32 368.6l160-57.1 0-188L288 246.6l0 188z" />
+          </svg>
+        </div>
+        <h2 id="manage-empty-title" data-i18n="manage.empty">No software found</h2>
+        <p id="manage-empty-hint" class="dim" data-i18n="manage.emptyHint">
+          Try a different search or source filter.
+        </p>
+      </div>
+
+      <footer class="manage-foot">
+        <span id="manage-status" class="status dim"></span>
+        <span class="grow"></span>
+        <span class="fine" data-i18n="manage.footHint">
+          Select the button on the right to uninstall an app
+        </span>
+      </footer>
+    </section>
+
+    <section id="screen-empty" class="screen">
+      <div class="empty">
+        <div class="logo">
+          <svg width="54" height="54" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+               stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 8.5 12 3 3 8.5v7L12 21l9-5.5v-7Z" />
+            <path d="M12 21V12" />
+            <path d="M3 8.5 12 12l9-3.5" />
+          </svg>
+        </div>
+        <h1 data-i18n="empty.title">Install Linux packages</h1>
+        <p class="dim" data-i18n="empty.hint">
+          Drop a .deb, .rpm, .AppImage or .pkg.tar.* file here, or choose one
+        </p>
+        <button id="btn-pick" class="btn primary" data-i18n="empty.choose">Choose a package</button>
+        <p class="fine" data-i18n="empty.fine">
+          You can also double-click a package in your file manager
+        </p>
+        <button id="btn-default" class="link hidden" data-i18n="empty.default">
+          Make Dropin the default handler for packages
+        </button>
+      </div>
+    </section>
+
+    <section id="screen-preview" class="screen hidden">
+      <header class="pkg">
+        <div class="pkg-icon">
+          <img id="pkg-icon" alt="" class="hidden" />
+          <span id="pkg-icon-fallback" class="fallback">DEB</span>
+        </div>
+        <div class="pkg-id">
+          <h1 id="pkg-name" data-i18n="preview.reading">Reading…</h1>
+          <div class="badges">
+            <span id="pkg-kind" class="badge ghost"></span>
+            <span id="pkg-version" class="badge"></span>
+            <span id="pkg-arch" class="badge ghost"></span>
+            <span id="pkg-size" class="badge ghost"></span>
+          </div>
+          <p id="pkg-maintainer" class="by"></p>
+        </div>
+      </header>
+
+      <div class="desc-wrap">
+        <p id="pkg-desc" class="desc"></p>
+        <button id="btn-more" class="link hidden" data-i18n="preview.expand">Expand</button>
+      </div>
+
+      <div id="plan"></div>
+      <div id="notes" class="notes"></div>
+
+      <label id="conf-row" class="option hidden">
+        <span data-i18n="conf.label">On config file conflict</span>
+        <select id="conf-policy">
+          <option value="keep" data-i18n="conf.keep">Keep existing configuration</option>
+          <option value="new" data-i18n="conf.new">Use the package's new configuration</option>
+        </select>
+      </label>
+
+      <footer class="actions">
+        <span id="preview-status" class="status dim"></span>
+        <span class="grow"></span>
+        <button id="btn-launcher" class="btn ghost" disabled data-i18n="action.launcher">
+          Create launcher
+        </button>
+        <button id="btn-install" class="btn primary" disabled data-i18n="action.install">
+          Install
+        </button>
+      </footer>
+    </section>
+
+    <section id="screen-progress" class="screen hidden">
+      <div class="prog-head">
+        <div class="orb"><div class="ring" id="prog-spinner"></div></div>
+        <div class="prog-titles">
+          <h1 id="prog-title" data-i18n="progress.installing">Installing</h1>
+          <p id="prog-sub" class="dim"></p>
+        </div>
+      </div>
+
+      <div class="stages">
+        <div id="stage-resolve" class="stage">
+          <span class="dot"></span>
+          <span class="label" data-i18n="stage.resolve">Check dependencies</span>
+          <small data-i18n="stage.done">Done</small>
+        </div>
+        <div id="stage-download" class="stage">
+          <span class="dot"></span>
+          <span class="label" data-i18n="stage.download">Download dependencies</span>
+          <small id="stage-download-detail"></small>
+        </div>
+        <div id="stage-install" class="stage">
+          <span class="dot"></span>
+          <span class="label" data-i18n="stage.install">Unpack and configure</span>
+          <small id="stage-install-detail"></small>
+        </div>
+      </div>
+
+      <div class="bar"><div id="bar-fill" class="bar-fill"></div></div>
+
+      <footer class="actions">
+        <span class="status dim" id="progress-status"></span>
+        <span class="grow"></span>
+        <button id="btn-cancel" class="btn ghost" data-i18n="action.cancel">Cancel</button>
+      </footer>
+    </section>
+
+    <section id="screen-result" class="screen hidden">
+      <div class="result">
+        <div id="result-icon" class="result-icon ok"></div>
+        <h1 id="result-title" data-i18n="result.ok">Installation complete</h1>
+        <p id="result-sub" class="dim"></p>
+        <p id="result-note" class="result-note hidden"></p>
+      </div>
+
+      <details id="log-details" class="log hidden">
+        <summary data-i18n="result.logs">View log</summary>
+        <pre id="log-text"></pre>
+      </details>
+
+      <footer class="actions">
+        <button id="btn-open" class="btn secondary hidden" data-i18n="action.open">
+          Open application
+        </button>
+        <button id="btn-launcher-ok" class="btn ghost" data-i18n="action.launcherDesktop">
+          Create desktop icon
+        </button>
+        <span class="grow"></span>
+        <button id="btn-close" class="btn primary" data-i18n="action.done">Done</button>
+      </footer>
+    </section>
+  </div>
+
+  <div id="remove-modal" class="modal hidden">
+    <div class="modal-card remove-card">
+      <header class="remove-head">
+        <div id="remove-icon" class="app-icon big"></div>
+        <div class="remove-titles">
+          <h2 id="remove-name"></h2>
+          <p id="remove-meta" class="dim"></p>
+        </div>
+      </header>
+
+      <div id="remove-notes" class="notes"></div>
+
+      <div id="remove-options" class="remove-options">
+        <label class="radio-card" id="remove-opt-keep">
+          <input type="radio" name="remove-mode" value="keep" checked />
+          <span class="radio-body">
+            <span class="radio-title" data-i18n="remove.keep">Remove and keep settings</span>
+            <span class="radio-desc" data-i18n="remove.keepHint">
+              The app is removed, but configuration files and user data stay.
+            </span>
+          </span>
+        </label>
+        <label class="radio-card" id="remove-opt-purge">
+          <input type="radio" name="remove-mode" value="purge" />
+          <span class="radio-body">
+            <span class="radio-title" data-i18n="remove.purge">Remove and purge everything</span>
+            <span class="radio-desc" data-i18n="remove.purgeHint">
+              Also remove system configuration and, optionally, user data.
+            </span>
+          </span>
+        </label>
+      </div>
+
+      <label id="remove-userdata-row" class="check hidden">
+        <input id="remove-userdata" type="checkbox" checked />
+        <span data-i18n="remove.userData">Also delete user data</span>
+      </label>
+      <details id="remove-userdata-list" class="list hidden">
+        <summary data-i18n="remove.userDataList">Paths that will be deleted</summary>
+        <ul id="remove-userdata-paths"></ul>
+      </details>
+
+      <label id="remove-autoremove-row" class="check hidden">
+        <input id="remove-autoremove" type="checkbox" />
+        <span data-i18n="remove.autoremove">Also remove unused dependencies</span>
+      </label>
+
+      <div id="remove-progress" class="remove-progress hidden">
+        <div class="bar"><div id="remove-bar" class="bar-fill indeterminate"></div></div>
+        <pre id="remove-log" class="remove-log"></pre>
+      </div>
+
+      <div class="modal-actions">
+        <button id="remove-cancel" class="btn ghost" data-i18n="action.cancel">Cancel</button>
+        <button id="remove-confirm" class="btn danger" data-i18n="action.remove">Remove</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <div id="launcher-modal" class="modal hidden">
+    <div class="modal-card">
+      <h2 data-i18n="launcher.title">Create desktop icon</h2>
+      <p id="launcher-detected" class="modal-note"></p>
+      <label class="field">
+        <span data-i18n="launcher.name">Name</span>
+        <input id="launcher-name" type="text" spellcheck="false" />
+      </label>
+      <label class="field">
+        <span data-i18n="launcher.exec">Command</span>
+        <input id="launcher-exec" type="text" spellcheck="false" />
+      </label>
+      <label class="field">
+        <span data-i18n="launcher.categories">Categories (optional)</span>
+        <input id="launcher-categories" type="text" spellcheck="false" />
+      </label>
+      <label class="check">
+        <input id="launcher-terminal" type="checkbox" />
+        <span data-i18n="launcher.terminal">Run in a terminal</span>
+      </label>
+      <label class="check">
+        <input id="launcher-desktop" type="checkbox" checked />
+        <span data-i18n="launcher.desktop">Also create a desktop shortcut</span>
+      </label>
+      <label id="launcher-force-row" class="check hidden">
+        <input id="launcher-force" type="checkbox" />
+        <span data-i18n="launcher.force">Override / customize existing launcher</span>
+      </label>
+      <div class="modal-actions">
+        <button id="launcher-cancel" class="btn ghost" data-i18n="action.cancel">Cancel</button>
+        <button id="launcher-create" class="btn primary" data-i18n="action.create">Create</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="i18n.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

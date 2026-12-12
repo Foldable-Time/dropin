@@ -1,0 +1,14 @@
+[package]
+name = "dropin-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "dropinctl"
+path = "src/main.rs"
+
+[dependencies]
+dropin-core = { workspace = true }
+dropin-manage = { workspace = true }
+serde_json = { workspace = true }

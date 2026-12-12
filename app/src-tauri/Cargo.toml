@@ -1,0 +1,22 @@
+[package]
+name = "dropin"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "A modern installer and software manager for Linux"
+
+[features]
+custom-protocol = ["tauri/custom-protocol"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+tauri-plugin-dialog = "2"
+tauri-plugin-single-instance = "2"
+serde = { workspace = true }
+serde_json = { workspace = true }
+base64 = "0.22"
+dropin-core = { workspace = true }
+dropin-manage = { workspace = true }

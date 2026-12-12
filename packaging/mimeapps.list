@@ -1,0 +1,7 @@
+[Default Applications]
+application/vnd.debian.binary-package=dropin.desktop
+application/x-rpm=dropin.desktop
+application/vnd.appimage=dropin.desktop
+application/x-iso9660-appimage=dropin.desktop
+application/x-appimage=dropin.desktop
+application/x-arch-package=dropin.desktop

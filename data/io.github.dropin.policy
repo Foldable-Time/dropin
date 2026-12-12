@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE policyconfig PUBLIC "-//freedesktop//DTD PolicyKit Policy Configuration 1.0//EN"
+ "http://www.freedesktop.org/standards/PolicyKit/1/policyconfig.dtd">
+<policyconfig>
+  <vendor>Dropin</vendor>
+  <vendor_url>https://example.invalid/dropin</vendor_url>
+  <icon_name>io.github.dropin.dropin</icon_name>
+
+  <action id="io.github.dropin.install">
+    <description>Install or remove software packages</description>
+    <description xml:lang="zh_CN">安装或卸载软件包</description>
+    <description xml:lang="zh_TW">安裝或解除安裝軟體包</description>
+    <description xml:lang="de">Softwarepakete installieren oder entfernen</description>
+    <description xml:lang="ko">소프트웨어 패키지 설치 또는 제거</description>
+    <message>Authentication is required to manage software packages</message>
+    <message xml:lang="zh_CN">管理软件包需要管理员权限</message>
+    <message xml:lang="zh_TW">管理軟體包需要管理員權限</message>
+    <message xml:lang="de">Zum Verwalten von Softwarepaketen sind Administratorrechte erforderlich</message>
+    <message xml:lang="ko">소프트웨어 패키지를 관리하려면 관리자 권한이 필요합니다</message>
+    <icon_name>io.github.dropin.dropin</icon_name>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>auth_admin_keep</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/lib/dropin/dropin-helper</annotate>
+    <annotate key="org.freedesktop.policykit.exec.argv1">--socket</annotate>
+  </action>
+</policyconfig>
