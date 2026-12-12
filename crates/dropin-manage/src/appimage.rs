@@ -35,8 +35,13 @@ pub fn list_apps() -> Vec<InstalledApp> {
             .file_stem()
             .map(|stem| stem.to_string_lossy().into_owned())
             .unwrap_or_else(|| info.name.clone());
+        let source = if info.dropin_source.as_deref() == Some("tarball") {
+            Source::Tarball
+        } else {
+            Source::AppImage
+        };
 
-        let mut app = InstalledApp::new(Source::AppImage, id.clone());
+        let mut app = InstalledApp::new(source, id.clone());
         app.name = if info.name.is_empty() {
             id.clone()
         } else {
@@ -49,11 +54,19 @@ pub fn list_apps() -> Vec<InstalledApp> {
         app.desktop_path = Some(path.to_string_lossy().into_owned());
         app.exec = Some(info.exec.clone());
         app.has_desktop = true;
-        app.size = binary
-            .as_deref()
-            .and_then(|path| std::fs::metadata(path).ok())
-            .map(|meta| meta.len())
-            .unwrap_or(0);
+        app.install_dir = info.install_dir.clone();
+        app.size = if source == Source::Tarball {
+            info.install_dir
+                .as_deref()
+                .map(|path| directory_size(Path::new(path)))
+                .unwrap_or(0)
+        } else {
+            binary
+                .as_deref()
+                .and_then(|path| std::fs::metadata(path).ok())
+                .map(|meta| meta.len())
+                .unwrap_or(0)
+        };
         app.binary_path = binary
             .as_deref()
             .map(|path| path.to_string_lossy().into_owned());
@@ -108,6 +121,26 @@ fn resolve_binary(home: &Path, program: &str) -> Option<PathBuf> {
     } else {
         None
     }
+}
+
+fn directory_size(path: &Path) -> u64 {
+    let Ok(entries) = std::fs::read_dir(path) else {
+        return 0;
+    };
+    entries
+        .flatten()
+        .map(|entry| {
+            let path = entry.path();
+            let Ok(metadata) = std::fs::symlink_metadata(&path) else {
+                return 0;
+            };
+            if metadata.is_dir() {
+                directory_size(&path)
+            } else {
+                metadata.len()
+            }
+        })
+        .sum()
 }
 
 fn slugify(name: &str) -> Option<String> {

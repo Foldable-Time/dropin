@@ -104,10 +104,15 @@ fn install_package(
         }
     }
 
-    if kind == "appimage" {
+    if matches!(kind.as_str(), "appimage" | "tar") {
         let handle = app.clone();
         std::thread::spawn(move || {
-            if let Err(message) = install_appimage(&handle, &path) {
+            let result = if kind == "tar" {
+                install_tarball(&handle, &path)
+            } else {
+                install_appimage(&handle, &path)
+            };
+            if let Err(message) = result {
                 let _ = handle.emit(
                     "install://event",
                     json!({"event": "error", "message": message}),
@@ -184,7 +189,22 @@ async fn pick_deb(app: AppHandle, title: String, filter: String) -> Result<Optio
         .file()
         .add_filter(
             filter.as_str(),
-            &["deb", "rpm", "AppImage", "pkg.tar.zst", "pkg.tar.xz"],
+            &[
+                "deb",
+                "rpm",
+                "AppImage",
+                "pkg.tar.zst",
+                "pkg.tar.xz",
+                "tar.xz",
+                "txz",
+                "tar.gz",
+                "tgz",
+                "tar.zst",
+                "tzst",
+                "tar.bz2",
+                "tbz2",
+                "tar",
+            ],
         )
         .set_title(title)
         .pick_file(move |path| {
@@ -394,13 +414,18 @@ fn cancel_removal(app: AppHandle) -> Result<(), String> {
     Ok(())
 }
 
-const PACKAGE_MIMES: [&str; 6] = [
+const PACKAGE_MIMES: [&str; 11] = [
     "application/vnd.debian.binary-package",
     "application/x-rpm",
     "application/vnd.appimage",
     "application/x-iso9660-appimage",
     "application/x-appimage",
     "application/x-arch-package",
+    "application/x-compressed-tar",
+    "application/x-xz-compressed-tar",
+    "application/x-bzip2-compressed-tar",
+    "application/x-zstd-compressed-tar",
+    "application/x-tar",
 ];
 
 #[tauri::command]
@@ -947,6 +972,7 @@ fn run_removal(
 
     match target.source {
         Source::AppImage => run_appimage_removal(app, target, delete_user_data),
+        Source::Tarball => run_tarball_removal(app, target, delete_user_data),
         Source::Flatpak if target.scope == "user" => {
             run_flatpak_user_removal(app, target, delete_user_data)
         }
@@ -962,6 +988,26 @@ fn run_appimage_removal(
     emit_manage(&app, json!({"event": "started"}));
     emit_manage(&app, json!({"event": "indeterminate"}));
     match dropin_manage::remove_appimage(&target, delete_user_data, &mut |line| {
+        emit_manage_log(&app, line)
+    }) {
+        Ok(()) => {
+            emit_manage(&app, json!({"event": "done", "reboot": false}));
+        }
+        Err(error) => {
+            emit_manage(&app, json!({"event": "error", "message": error}));
+        }
+    }
+    Ok(())
+}
+
+fn run_tarball_removal(
+    app: AppHandle,
+    target: InstalledApp,
+    delete_user_data: bool,
+) -> Result<(), String> {
+    emit_manage(&app, json!({"event": "started"}));
+    emit_manage(&app, json!({"event": "indeterminate"}));
+    match dropin_manage::remove_tarball(&target, delete_user_data, &mut |line| {
         emit_manage_log(&app, line)
     }) {
         Ok(()) => {
@@ -1314,6 +1360,136 @@ fn install_appimage(app: &AppHandle, path: &str) -> Result<(), String> {
         }),
     );
     Ok(())
+}
+
+/// Generic tar archive install: extract into `~/.local/opt/<id>` and create a
+/// user-level launcher. No root is required.
+fn install_tarball(app: &AppHandle, path: &str) -> Result<(), String> {
+    let info = dropin_core::inspect(path).map_err(|error| error.to_string())?;
+    if info.kind != dropin_core::PackageKind::Tar {
+        return Err(ierr("error.notTarball"));
+    }
+    let entry_exec = info
+        .entry_exec
+        .as_deref()
+        .ok_or_else(|| ierr("error.tarNoExec"))?;
+
+    let home = std::env::var_os("HOME")
+        .map(PathBuf::from)
+        .ok_or_else(|| ierr("error.homeMissing"))?;
+    let install_root = home.join(".local/opt");
+    let apps_dir = home.join(".local/share/applications");
+    let icons_root = home.join(".local/share/icons/hicolor");
+    let destination = install_root.join(&info.id);
+
+    std::fs::create_dir_all(&install_root).map_err(|e| ierr_detail("error.createDir", e))?;
+    std::fs::create_dir_all(&apps_dir).map_err(|e| ierr_detail("error.createDir", e))?;
+
+    let _ = app.emit("install://event", json!({"event": "started"}));
+    let _ = app.emit(
+        "install://event",
+        json!({"event": "phase", "phase": "install"}),
+    );
+    emit_progress(app, 10.0, "i18n:progress.copying");
+
+    if destination.exists() {
+        std::fs::remove_dir_all(&destination)
+            .map_err(|e| ierr_detail("error.removeOldArchive", e))?;
+    }
+    dropin_core::extract_tarball(Path::new(path), &destination)
+        .map_err(|e| ierr_detail("error.tarExtract", e))?;
+    let _ = app.emit(
+        "install://event",
+        json!({"event": "log", "line": format!("Extracted to {}", destination.display())}),
+    );
+
+    let exec_path = destination.join(entry_exec);
+    if !exec_path.is_file() {
+        return Err(ierr_detail("error.tarNoExec", exec_path.to_string_lossy()));
+    }
+    std::fs::set_permissions(&exec_path, std::fs::Permissions::from_mode(0o755))
+        .map_err(|e| ierr_detail("error.permissionFailed", e))?;
+
+    emit_progress(app, 65.0, "i18n:progress.installingIcon");
+    if let Some(data) = info.icon.as_deref() {
+        if let Some((mime, bytes)) = decode_data_url(data) {
+            let (dir, extension) = if mime.contains("svg") {
+                (icons_root.join("scalable/apps"), "svg")
+            } else {
+                (icons_root.join("256x256/apps"), "png")
+            };
+            if std::fs::create_dir_all(&dir).is_ok() {
+                let icon_path = dir.join(format!("{}.{extension}", info.id));
+                let _ = std::fs::write(icon_path, bytes);
+            }
+        }
+    }
+
+    emit_progress(app, 85.0, "i18n:progress.creatingLauncher");
+    let desktop = build_tarball_desktop_entry(&info, &exec_path, &destination);
+    let desktop_path = apps_dir.join(format!("{}.desktop", info.id));
+    std::fs::write(&desktop_path, desktop).map_err(|e| ierr_detail("error.desktopWrite", e))?;
+
+    let _ = Command::new("update-desktop-database")
+        .arg(&apps_dir)
+        .output();
+    let _ = Command::new("gtk-update-icon-cache")
+        .args(["-f", "-t"])
+        .arg(&icons_root)
+        .output();
+
+    emit_progress(app, 100.0, "i18n:progress.finishing");
+    dropin_manage::invalidate_caches();
+    let _ = app.emit(
+        "install://event",
+        json!({
+            "event": "done",
+            "reboot": false,
+            "exec": exec_path.to_string_lossy(),
+        }),
+    );
+    Ok(())
+}
+
+fn build_tarball_desktop_entry(
+    info: &dropin_core::PackageInfo,
+    exec_path: &Path,
+    install_dir: &Path,
+) -> String {
+    let name = sanitize_desktop_value(&info.name);
+    let comment = sanitize_desktop_value(&info.synopsis);
+    let categories = if info.section.is_empty() {
+        "Utility;".to_string()
+    } else {
+        sanitize_desktop_value(&info.section)
+    };
+    let version = if info.version.is_empty() {
+        String::new()
+    } else {
+        format!("X-Dropin-Version={}\n", info.version)
+    };
+    let exec = exec_path
+        .to_string_lossy()
+        .replace('\\', "\\\\")
+        .replace('"', "\\\"");
+    let install_dir = install_dir.to_string_lossy().replace('\n', " ");
+
+    format!(
+        "[Desktop Entry]\n\
+         Type=Application\n\
+         Name={name}\n\
+         Comment={comment}\n\
+         Exec=\"{exec}\"\n\
+         Icon={id}\n\
+         Terminal=false\n\
+         Categories={categories}\n\
+         StartupWMClass={id}\n\
+         {version}\
+         X-Dropin-Installed=true\n\
+         X-Dropin-Source=tarball\n\
+         X-Dropin-InstallDir={install_dir}\n",
+        id = info.id,
+    )
 }
 
 fn emit_progress(app: &AppHandle, percent: f64, message: &str) {

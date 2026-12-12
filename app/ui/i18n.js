@@ -54,7 +54,7 @@
 
       "empty.title": "Install Linux packages",
       "empty.hint":
-        "Drop a .deb, .rpm, .AppImage or .pkg.tar.* file here, or choose one",
+        "Drop a .deb, .rpm, .AppImage, .pkg.tar.* or .tar.* file here, or choose one",
       "empty.choose": "Choose a package",
       "empty.fine":
         "You can also double-click a package in your file manager",
@@ -97,16 +97,21 @@
       "launcher.desktop": "Also create a desktop shortcut",
       "launcher.force": "Override / customize existing launcher",
 
+      "warning.tarballUnsigned": "This archive is not signed or verified. Only install it if you trust the source.",
       "app.webviewOnly": "Please open this interface inside the Dropin app.",
       "error.cannotRead": "Could not read this package",
       "error.cannotStart": "Could not start installation",
+      "error.notTarball": "This file is not a supported tar archive.",
+      "error.tarNoExec": "No runnable application was found in this archive.",
+      "error.tarExtract": "Could not extract the archive",
+      "error.removeOldArchive": "Could not replace the previous archive install",
       "error.unknown": "Unknown error",
 
       "toast.installing": "An installation is in progress; try again later",
       "toast.choosePackage":
-        "Please choose a .deb / .rpm / .AppImage / .pkg.tar.* file",
+        "Please choose a .deb / .rpm / .AppImage / .pkg.tar.* / .tar.* file",
       "toast.dropPackage":
-        "Drop a .deb / .rpm / .AppImage / .pkg.tar.* file here",
+        "Drop a .deb / .rpm / .AppImage / .pkg.tar.* / .tar.* file here",
       "toast.needFields": "Please fill in a name and a command",
       "toast.launcherExists": "A launcher already exists; nothing changed",
       "toast.launcherCreated": "Desktop icon created",
@@ -115,6 +120,7 @@
 
       "plan.appimage":
         "No root required; installs to ~/.local and creates a launcher",
+      "plan.tarball": "Installs under ~/.local/opt and creates a launcher; no root required",
       "plan.rpm": "Dependencies will be resolved by dnf / zypper",
       "plan.arch": "Dependencies will be resolved by pacman",
       "plan.none": "No additional dependencies to install",
@@ -213,6 +219,7 @@
       "cleanup.failed": "Cleanup failed",
       "cleanup.footHint": "Cleanup actions run through your system package manager",
       "error.busyCleanup": "A cleanup is already in progress.",
+      "manage.archive": "Archive",
       "manage.sort": "Sort",
       "manage.sortName": "Name",
       "manage.sortSize": "Size",
@@ -410,7 +417,7 @@
 
       "empty.title": "安装 Linux 软件包",
       "empty.hint":
-        "把 .deb / .rpm / .AppImage / .pkg.tar.* 拖到这里，或者选择一个文件",
+        "把 .deb / .rpm / .AppImage / .pkg.tar.* / .tar.* 拖到这里，或者选择一个文件",
       "empty.choose": "选择软件包",
       "empty.fine": "也可以在文件管理器里双击软件包直接打开",
       "empty.default": "把 Dropin 设为软件包的默认打开方式",
@@ -452,14 +459,19 @@
       "launcher.desktop": "同时在桌面创建快捷方式",
       "launcher.force": "覆盖/自定义现有启动器",
 
+      "warning.tarballUnsigned": "这个压缩包没有签名或校验，请只安装来源可信的软件。",
       "app.webviewOnly": "请在 Dropin 应用中打开这个界面。",
       "error.cannotRead": "无法读取这个软件包",
       "error.cannotStart": "无法开始安装",
+      "error.notTarball": "这个文件不是受支持的 tar 压缩包。",
+      "error.tarNoExec": "压缩包中没有找到可执行的应用程序。",
+      "error.tarExtract": "无法解压这个压缩包",
+      "error.removeOldArchive": "无法替换之前安装的压缩包版本",
       "error.unknown": "未知错误",
 
       "toast.installing": "安装进行中，完成后再试",
-      "toast.choosePackage": "请选择 .deb / .rpm / .AppImage / .pkg.tar.* 文件",
-      "toast.dropPackage": "请拖入 .deb / .rpm / .AppImage / .pkg.tar.* 文件",
+      "toast.choosePackage": "请选择 .deb / .rpm / .AppImage / .pkg.tar.* / .tar.* 文件",
+      "toast.dropPackage": "请拖入 .deb / .rpm / .AppImage / .pkg.tar.* / .tar.* 文件",
       "toast.needFields": "请填写名称和启动命令",
       "toast.launcherExists": "已存在启动器，未做修改",
       "toast.launcherCreated": "已创建桌面图标",
@@ -467,6 +479,7 @@
       "toast.launched": "已启动",
 
       "plan.appimage": "免管理员权限，安装到 ~/.local 并自动创建启动器",
+      "plan.tarball": "安装到 ~/.local/opt 并创建启动器，不需要 root 权限",
       "plan.rpm": "安装时由 dnf / zypper 解析依赖",
       "plan.arch": "安装时由 pacman 解析依赖",
       "plan.none": "没有需要额外安装的依赖",
@@ -561,6 +574,7 @@
       "cleanup.failed": "清理失败",
       "cleanup.footHint": "清理操作会通过系统包管理器执行",
       "error.busyCleanup": "已有清理任务正在进行。",
+      "manage.archive": "压缩包",
       "manage.sort": "排序",
       "manage.sortName": "名称",
       "manage.sortSize": "大小",
@@ -758,7 +772,7 @@
 
       "empty.title": "安裝 Linux 軟體包",
       "empty.hint":
-        "將 .deb / .rpm / .AppImage / .pkg.tar.* 拖曳到這裡，或選擇一個檔案",
+        "將 .deb / .rpm / .AppImage / .pkg.tar.* / .tar.* 拖曳到這裡，或選擇一個檔案",
       "empty.choose": "選擇軟體包",
       "empty.fine": "也可以在檔案管理員中雙擊軟體包直接開啟",
       "empty.default": "將 Dropin 設為軟體包的預設開啟方式",
@@ -800,14 +814,19 @@
       "launcher.desktop": "同時在桌面建立捷徑",
       "launcher.force": "覆寫/自訂現有啟動器",
 
+      "warning.tarballUnsigned": "這個壓縮包沒有簽章或校驗，請只安裝來源可信的軟體。",
       "app.webviewOnly": "請在 Dropin 應用程式中開啟這個介面。",
       "error.cannotRead": "無法讀取這個軟體包",
       "error.cannotStart": "無法開始安裝",
+      "error.notTarball": "這個檔案不是受支援的 tar 壓縮包。",
+      "error.tarNoExec": "壓縮包中沒有找到可執行的應用程式。",
+      "error.tarExtract": "無法解開這個壓縮包",
+      "error.removeOldArchive": "無法取代之前安裝的壓縮包版本",
       "error.unknown": "未知錯誤",
 
       "toast.installing": "安裝進行中，完成後再試",
-      "toast.choosePackage": "請選擇 .deb / .rpm / .AppImage / .pkg.tar.* 檔案",
-      "toast.dropPackage": "請拖入 .deb / .rpm / .AppImage / .pkg.tar.* 檔案",
+      "toast.choosePackage": "請選擇 .deb / .rpm / .AppImage / .pkg.tar.* / .tar.* 檔案",
+      "toast.dropPackage": "請拖入 .deb / .rpm / .AppImage / .pkg.tar.* / .tar.* 檔案",
       "toast.needFields": "請填寫名稱和啟動命令",
       "toast.launcherExists": "已存在啟動器，未做修改",
       "toast.launcherCreated": "已建立桌面圖示",
@@ -815,6 +834,7 @@
       "toast.launched": "已啟動",
 
       "plan.appimage": "免管理員權限，安裝到 ~/.local 並自動建立啟動器",
+      "plan.tarball": "安裝到 ~/.local/opt 並建立啟動器，不需要 root 權限",
       "plan.rpm": "安裝時由 dnf / zypper 解析相依性",
       "plan.arch": "安裝時由 pacman 解析相依性",
       "plan.none": "沒有需要額外安裝的相依性",
@@ -909,6 +929,7 @@
       "cleanup.failed": "清理失敗",
       "cleanup.footHint": "清理操作會透過系統套件管理員執行",
       "error.busyCleanup": "已有清理工作正在進行。",
+      "manage.archive": "壓縮包",
       "manage.sort": "排序",
       "manage.sortName": "名稱",
       "manage.sortSize": "大小",
@@ -1106,7 +1127,7 @@
 
       "empty.title": "Linux-Pakete installieren",
       "empty.hint":
-        "Ziehen Sie eine .deb-, .rpm-, .AppImage- oder .pkg.tar.*-Datei hierher oder wählen Sie eine Datei aus",
+        "Ziehen Sie eine .deb-, .rpm-, .AppImage-, .pkg.tar.*- oder .tar.*-Datei hierher oder wählen Sie eine Datei aus",
       "empty.choose": "Paket auswählen",
       "empty.fine":
         "Sie können ein Paket auch im Dateimanager doppelklicken",
@@ -1149,18 +1170,23 @@
       "launcher.desktop": "Auch eine Desktop-Verknüpfung erstellen",
       "launcher.force": "Vorhandenen Starter überschreiben/anpassen",
 
+      "warning.tarballUnsigned": "Dieses Archiv ist nicht signiert oder verifiziert. Installieren Sie es nur aus vertrauenswürdigen Quellen.",
       "app.webviewOnly":
         "Bitte öffnen Sie diese Oberfläche in der Dropin-Anwendung.",
       "error.cannotRead": "Paket konnte nicht gelesen werden",
       "error.cannotStart": "Installation konnte nicht gestartet werden",
+      "error.notTarball": "Diese Datei ist kein unterstütztes tar-Archiv.",
+      "error.tarNoExec": "Im Archiv wurde keine ausführbare Anwendung gefunden.",
+      "error.tarExtract": "Das Archiv konnte nicht entpackt werden",
+      "error.removeOldArchive": "Die vorherige Archivinstallation konnte nicht ersetzt werden",
       "error.unknown": "Unbekannter Fehler",
 
       "toast.installing":
         "Eine Installation läuft; bitte später erneut versuchen",
       "toast.choosePackage":
-        "Bitte eine .deb-, .rpm-, .AppImage- oder .pkg.tar.*-Datei auswählen",
+        "Bitte eine .deb-, .rpm-, .AppImage-, .pkg.tar.*- oder .tar.*-Datei auswählen",
       "toast.dropPackage":
-        "Bitte eine .deb-, .rpm-, .AppImage- oder .pkg.tar.*-Datei hierher ziehen",
+        "Bitte eine .deb-, .rpm-, .AppImage-, .pkg.tar.*- oder .tar.*-Datei hierher ziehen",
       "toast.needFields": "Bitte Name und Befehl eingeben",
       "toast.launcherExists":
         "Ein Starter existiert bereits; nichts geändert",
@@ -1171,6 +1197,7 @@
 
       "plan.appimage":
         "Kein Root erforderlich; installiert nach ~/.local und erstellt einen Starter",
+      "plan.tarball": "Wird unter ~/.local/opt installiert und erstellt einen Starter; keine Root-Rechte nötig",
       "plan.rpm": "Abhängigkeiten werden von dnf / zypper aufgelöst",
       "plan.arch": "Abhängigkeiten werden von pacman aufgelöst",
       "plan.none": "Keine zusätzlichen Abhängigkeiten zu installieren",
@@ -1275,6 +1302,7 @@
       "cleanup.failed": "Aufräumen fehlgeschlagen",
       "cleanup.footHint": "Aufräumaktionen werden über den Paketmanager ausgeführt",
       "error.busyCleanup": "Ein Aufräumvorgang läuft bereits.",
+      "manage.archive": "Archiv",
       "manage.sort": "Sortieren",
       "manage.sortName": "Name",
       "manage.sortSize": "Größe",
@@ -1472,7 +1500,7 @@
 
       "empty.title": "Linux 패키지 설치",
       "empty.hint":
-        ".deb / .rpm / .AppImage / .pkg.tar.* 파일을 여기로 끌어다 놓거나 파일을 선택하세요",
+        ".deb / .rpm / .AppImage / .pkg.tar.* / .tar.* 파일을 여기로 끌어다 놓거나 파일을 선택하세요",
       "empty.choose": "패키지 선택",
       "empty.fine": "파일 관리자에서 패키지를 두 번 클릭해도 됩니다",
       "empty.default": "패키지의 기본 실행 프로그램으로 Dropin 설정",
@@ -1514,16 +1542,21 @@
       "launcher.desktop": "데스크톱 바로가기도 만들기",
       "launcher.force": "기존 실행기 덮어쓰기/사용자 지정",
 
+      "warning.tarballUnsigned": "이 압축 파일은 서명되거나 검증되지 않았습니다. 신뢰할 수 있는 출처에서만 설치하세요.",
       "app.webviewOnly": "Dropin 앱에서 이 화면을 열어 주세요.",
       "error.cannotRead": "패키지를 읽을 수 없습니다",
       "error.cannotStart": "설치를 시작할 수 없습니다",
+      "error.notTarball": "지원되는 tar 압축 파일이 아닙니다.",
+      "error.tarNoExec": "압축 파일에서 실행 가능한 앱을 찾지 못했습니다.",
+      "error.tarExtract": "압축 파일을 풀 수 없습니다",
+      "error.removeOldArchive": "이전 압축 파일 설치를 교체할 수 없습니다",
       "error.unknown": "알 수 없는 오류",
 
       "toast.installing": "설치가 진행 중입니다. 나중에 다시 시도하세요",
       "toast.choosePackage":
-        ".deb / .rpm / .AppImage / .pkg.tar.* 파일을 선택하세요",
+        ".deb / .rpm / .AppImage / .pkg.tar.* / .tar.* 파일을 선택하세요",
       "toast.dropPackage":
-        ".deb / .rpm / .AppImage / .pkg.tar.* 파일을 여기로 끌어다 놓으세요",
+        ".deb / .rpm / .AppImage / .pkg.tar.* / .tar.* 파일을 여기로 끌어다 놓으세요",
       "toast.needFields": "이름과 명령을 입력하세요",
       "toast.launcherExists": "실행기가 이미 있어 변경하지 않았습니다",
       "toast.launcherCreated": "데스크톱 아이콘이 생성되었습니다",
@@ -1532,6 +1565,7 @@
 
       "plan.appimage":
         "root 권한이 필요 없으며 ~/.local에 설치하고 실행기를 만듭니다",
+      "plan.tarball": "~/.local/opt에 설치하고 실행기를 만듭니다. root 권한이 필요하지 않습니다",
       "plan.rpm": "의존성은 dnf / zypper가 처리합니다",
       "plan.arch": "의존성은 pacman이 처리합니다",
       "plan.none": "추가로 설치할 의존성이 없습니다",
@@ -1630,6 +1664,7 @@
       "cleanup.failed": "정리 실패",
       "cleanup.footHint": "정리 작업은 시스템 패키지 관리자를 통해 실행됩니다",
       "error.busyCleanup": "이미 정리 작업이 진행 중입니다.",
+      "manage.archive": "압축 파일",
       "manage.sort": "정렬",
       "manage.sortName": "이름",
       "manage.sortSize": "크기",

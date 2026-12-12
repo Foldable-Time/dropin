@@ -5,7 +5,7 @@ This document is for development and maintenance. It covers the internal structu
 ## 1. Project Layout
 
 ```text
-crates/dropin-core      format detection + metadata extraction (pure Rust, no UI, no root)
+crates/dropin-core      format detection + metadata extraction (pure Rust, no UI, no root, including tar archives)
 crates/dropin-manage    installed-software/update discovery, removal preview, icons, user-data cleanup
 crates/dropin-helper    the only process that runs as root
 crates/dropin-cli       dropinctl, a command-line debugging tool
@@ -41,6 +41,7 @@ Responsibilities:
 | AppImage | ELF + SquashFS (`backhand`, package code is not executed) | copy to `~/.local/bin` + generate launcher |
 | rpm | `rpm -qp` / `rpm --checksig` | `dnf` / `zypper` / `rpm` |
 | Arch | `pacman -Qip` | `pacman -U` |
+| tar | tar entries (pure Rust: xz/gzip/zstd/bzip2) | extract to `~/.local/opt/<id>` + launcher |
 
 - Debian/Ubuntu first run `apt-get -s` to preview dependencies, then install.
 - rpm prefers `dnf`, then `zypper`, then `rpm -Uvh`.
@@ -55,6 +56,7 @@ Responsibilities:
 | Flatpak user | `flatpak list --app` | no |
 | Snap | `snap list` | yes |
 | AppImage | entries in `~/.local/share/applications` with `X-Dropin-Installed=true` | no |
+| Archive | entries with `X-Dropin-Installed=true` and `X-Dropin-Source=tarball` | no |
 
 ## 3. Installed Software Manager
 
@@ -198,6 +200,31 @@ For Flatpak, the app process also runs `flatpak uninstall --unused --user --noni
 - Installation runs `pkexec --disable-internal-agent apt-get install -y --allow-downgrades <deb>` or the RPM equivalent, streams output to the dialog, and offers a restart when finished.
 - The `DROPIN_FAKE_CURRENT` and `DROPIN_FAKE_LATEST` debug-build variables make it possible to preview the banner without publishing a release.
 
+### 3.13 Tar archives
+
+Dropin accepts `.tar.xz`, `.tar.gz`, `.tar.zst`, `.tar.bz2`, `.tar`, `.txz`, `.tgz`, `.tzst`, and `.tbz2`.
+
+Inspection:
+
+- `tar::Archive` streams entries through the matching decoder (`liblzma`, `flate2`, `zstd`, `bzip2`).
+- The first suitable `.desktop` entry supplies the name, comment, categories, and icon name.
+- A PNG or SVG icon under `icons/` is embedded into the preview.
+- The launcher executable is chosen from executable entries, preferring the desktop-file stem (`zotero`), then the application name.
+- A version is taken from `X-AppImage-Version`/`X-Dropin-Version` when present, otherwise from the filename (`Zotero-10.0.10_linux-x86_64.tar.xz` → `10.0.10`).
+
+Installation:
+
+- The archive is extracted into `~/.local/opt/<id>` with `tar::Entry::unpack_in`, which rejects absolute paths and `..` traversal.
+- A generated desktop entry is written to `~/.local/share/applications` with:
+  - absolute `Exec`
+  - copied icon
+  - `X-Dropin-Installed=true`
+  - `X-Dropin-Source=tarball`
+  - `X-Dropin-InstallDir=~/.local/opt/<id>`
+  - `X-Dropin-Version`
+- `dropin-manage` discovers these entries as `Source::Tarball` and exposes the install directory for removal.
+- Removal moves the install directory, launcher, icon, and desktop shortcuts to the trash when possible, then falls back to permanent deletion.
+
 ## 4. Security
 
 - **polkit**: `pkexec` matches a custom action via `org.freedesktop.policykit.exec.path`, so the authentication dialog shows Dropin's description and icon.
@@ -272,7 +299,10 @@ Direct debugging:
 ./target/debug/dropin foo.deb
 ./target/debug/dropin --manage
 ./target/debug/dropin TestApp-x86_64.AppImage
+./target/debug/dropin Zotero-10.0.10_linux-x86_64.tar.xz
+DROPIN_AUTO_INSTALL=1 ./target/debug/dropin TestApp-1.2.3_linux-x86_64.tar.xz
 cargo run -p dropin-cli -- inspect foo.deb
+cargo run -p dropin-cli -- inspect Zotero-10.0.10_linux-x86_64.tar.xz
 cargo run -p dropin-cli -- simulate foo.deb
 cargo run -p dropin-cli -- list          # apps only
 cargo run -p dropin-cli -- list --all    # all packages
@@ -310,9 +340,9 @@ cargo build --release -p dropin -p dropin-helper --features custom-protocol
 Build outputs:
 
 ```text
-dist/dropin_0.2.1_amd64.deb
-dist/dropin-0.2.1-1.x86_64.rpm
-dist/Dropin-0.2.1-x86_64.AppImage
+dist/dropin_0.2.2_amd64.deb
+dist/dropin-0.2.2-1.x86_64.rpm
+dist/Dropin-0.2.2-x86_64.AppImage
 dist/checksums.txt
 dist/SHA256SUMS
 ```
@@ -320,7 +350,7 @@ dist/SHA256SUMS
 deb installation:
 
 ```sh
-sudo apt install ./dist/dropin_0.2.1_amd64.deb
+sudo apt install ./dist/dropin_0.2.2_amd64.deb
 ```
 
 > Increase the version for real releases.
@@ -364,6 +394,7 @@ Package contents:
 - An AppImage custom launcher may point to the original source file if the package is not installed.
 - "Purge everything" for APT only removes detected common user directories; custom paths may remain.
 - The self-update installer covers `.deb` and `.rpm`. AppImage replacement and Flatpak builds are not implemented.
+- Tar archive installs are user-level and do not integrate with the system package database. There is no automatic update check for archive applications.
 - The GitHub check requires network access and is best-effort; offline startup silently skips the banner.
 - The portable AppImage includes only Dropin itself. System-level operations need the helper and polkit policy installed by the deb/rpm package.
 

@@ -48,6 +48,14 @@ pub fn remove_appimage(
     remove::remove_appimage(app, delete_user_data, log)
 }
 
+pub fn remove_tarball(
+    app: &InstalledApp,
+    delete_user_data: bool,
+    log: &mut dyn FnMut(String),
+) -> Result<(), String> {
+    remove::remove_tarball(app, delete_user_data, log)
+}
+
 pub fn delete_user_data(paths: &[String], log: &mut dyn FnMut(String)) -> UserDataResult {
     userdata::delete(paths, log)
 }

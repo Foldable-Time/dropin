@@ -9,6 +9,7 @@ pub enum Source {
     Flatpak,
     Snap,
     AppImage,
+    Tarball,
 }
 
 impl Source {
@@ -18,6 +19,7 @@ impl Source {
             Source::Flatpak => "flatpak",
             Source::Snap => "snap",
             Source::AppImage => "appimage",
+            Source::Tarball => "tarball",
         }
     }
 
@@ -27,6 +29,7 @@ impl Source {
             Source::Flatpak => "Flatpak",
             Source::Snap => "Snap",
             Source::AppImage => "AppImage",
+            Source::Tarball => "Archive",
         }
     }
 }
@@ -59,9 +62,12 @@ pub struct InstalledApp {
     pub desktop_path: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub exec: Option<String>,
-    /// AppImage 的实际文件路径。
+    /// AppImage 的实际文件路径，或 tar 包安装后的可执行文件路径。
     #[serde(skip_serializing_if = "Option::is_none")]
     pub binary_path: Option<String>,
+    /// tar 包安装目录（用户态 `~/.local/opt/<id>`）。
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub install_dir: Option<String>,
     pub has_desktop: bool,
     pub protected: bool,
     /// i18n key，例如 `protect.essential`。
@@ -91,6 +97,7 @@ impl InstalledApp {
             desktop_path: None,
             exec: None,
             binary_path: None,
+            install_dir: None,
             has_desktop: false,
             protected: false,
             protected_reason: None,

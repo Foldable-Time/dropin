@@ -23,6 +23,8 @@ pub struct DesktopInfo {
     pub version: Option<String>,
     pub dropin_installed: bool,
     pub dropin_launcher: bool,
+    pub dropin_source: Option<String>,
+    pub install_dir: Option<String>,
 }
 
 impl DesktopInfo {
@@ -178,6 +180,14 @@ pub fn parse_text(text: &str) -> Option<DesktopInfo> {
             .filter(|value| !value.is_empty()),
         dropin_installed: field_true(&fields, "X-Dropin-Installed"),
         dropin_launcher: field_true(&fields, "X-Dropin-Launcher"),
+        dropin_source: fields
+            .get("X-Dropin-Source")
+            .cloned()
+            .filter(|value| !value.is_empty()),
+        install_dir: fields
+            .get("X-Dropin-InstallDir")
+            .cloned()
+            .filter(|value| !value.is_empty()),
     })
 }
 

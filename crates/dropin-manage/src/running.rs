@@ -9,7 +9,7 @@ use crate::model::{InstalledApp, Source};
 pub fn is_running(app: &InstalledApp) -> bool {
     match app.source {
         Source::Flatpak => flatpak_running(app),
-        Source::Apt | Source::Snap | Source::AppImage => process_running(app),
+        Source::Apt | Source::Snap | Source::AppImage | Source::Tarball => process_running(app),
     }
 }
 

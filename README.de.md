@@ -35,7 +35,7 @@
 
 Dropin ist ein kleiner Paketmanager mit nativem Desktop-Gefühl — besonders für Cutefish. Er installiert lokale Pakete, hält Software aktuell und deinstalliert Software aus den Quellen, die du bereits nutzt, ganz ohne Store.
 
-- 📦 **Lokale Pakete installieren** — `.deb`, `.rpm`, `.AppImage`, `.pkg.tar.*`
+- 📦 **Lokale Pakete installieren** — `.deb`, `.rpm`, `.AppImage`, `.pkg.tar.*`, `.tar.*`
 - 🔄 **Software aktuell halten** — Aktualisierungen von APT, Flatpak und Snap prüfen und installieren
 - 🧹 **Überall deinstallieren** — APT/dpkg, Flatpak, Snap, AppImage
 - 🧺 **Stapel-Deinstallation** — mehrere Apps auswählen und gemeinsam entfernen
@@ -56,24 +56,24 @@ Dropin ist ein kleiner Paketmanager mit nativem Desktop-Gefühl — besonders f�
 ### Debian / Ubuntu / Cutefish (`.deb`)
 
 ```sh
-wget https://github.com/jiehua1995/dropin/releases/download/v0.2.1/dropin_0.2.1_amd64.deb
-sudo apt install ./dropin_0.2.1_amd64.deb
+wget https://github.com/jiehua1995/dropin/releases/download/v0.2.2/dropin_0.2.2_amd64.deb
+sudo apt install ./dropin_0.2.2_amd64.deb
 ```
 
 ### Fedora / openSUSE (`.rpm`)
 
 ```sh
-wget https://github.com/jiehua1995/dropin/releases/download/v0.2.1/dropin-0.2.1-1.x86_64.rpm
-sudo dnf install ./dropin-0.2.1-1.x86_64.rpm
-# openSUSE: sudo zypper install ./dropin-0.2.1-1.x86_64.rpm
+wget https://github.com/jiehua1995/dropin/releases/download/v0.2.2/dropin-0.2.2-1.x86_64.rpm
+sudo dnf install ./dropin-0.2.2-1.x86_64.rpm
+# openSUSE: sudo zypper install ./dropin-0.2.2-1.x86_64.rpm
 ```
 
 ### AppImage (portabel)
 
 ```sh
-wget https://github.com/jiehua1995/dropin/releases/download/v0.2.1/Dropin-0.2.1-x86_64.AppImage
-chmod +x ./Dropin-0.2.1-x86_64.AppImage
-./Dropin-0.2.1-x86_64.AppImage
+wget https://github.com/jiehua1995/dropin/releases/download/v0.2.2/Dropin-0.2.2-x86_64.AppImage
+chmod +x ./Dropin-0.2.2-x86_64.AppImage
+./Dropin-0.2.2-x86_64.AppImage
 ```
 
 > Das AppImage enthält nur Dropin selbst. Systemweite Installation/Deinstallation benötigt weiterhin den `dropin-helper` und die polkit-Policy aus dem `.deb` oder `.rpm`. Benutzerbezogene AppImage-/Flatpak-Verwaltung funktioniert ohne root.
@@ -95,11 +95,19 @@ cargo build -p dropin -p dropin-helper
 
 ### Paket installieren
 
-- Doppelklicke eine `.deb`-, `.rpm`-, `.AppImage`- oder `.pkg.tar.*`-Datei
+- Doppelklicke eine `.deb`-, `.rpm`-, `.AppImage`-, `.pkg.tar.*`- oder `.tar.*`-Datei
 - Oder öffne Dropin und wähle eine Datei
 - Oder ziehe die Datei in das Fenster
 
 Prüfe Abhängigkeiten und Konfigurationsoptionen und klicke dann auf **Installieren**.
+
+### tar-Archiv installieren
+
+Dropin installiert auch Anwendungsarchive wie `Zotero-10.0.10_linux-x86_64.tar.xz`. Es liest den enthaltenen Desktop-Eintrag und das Icon, entpackt nach `~/.local/opt` und erstellt einen Starter – ohne Root-Rechte.
+
+<p align="center">
+  <img src="assets/screenshot-archive.png" alt="tar-Archiv mit Dropin installieren" width="720">
+</p>
 
 ### Installierte Software verwalten
 
@@ -117,6 +125,7 @@ Unterstützte Quellen:
 - 🔵 Flatpak (systemweit und benutzerbezogen)
 - 🟣 Snap
 - 🟢 Von Dropin installierte AppImages
+- 🟤 Von Dropin installierte Archive
 
 ### Software aktualisieren
 
@@ -178,7 +187,7 @@ Mit `DROPIN_LANG=zh-CN|zh-TW|de|ko|en` lässt sich die Sprache überschreiben.
 - Technische Details, Build, Packaging, Debugging und Einschränkungen: [docs/TECHNICAL.md](docs/TECHNICAL.md)
 - Roadmap: [docs/ROADMAP.md](docs/ROADMAP.md)
 - Changelog: [CHANGELOG.md](CHANGELOG.md)
-- Release Notes: [docs/RELEASE_NOTES_v0.2.1.md](docs/RELEASE_NOTES_v0.2.1.md)
+- Release Notes: [docs/RELEASE_NOTES_v0.2.2.md](docs/RELEASE_NOTES_v0.2.2.md)
 - Mitwirken: [CONTRIBUTING.md](CONTRIBUTING.md)
 - Sicherheitsrichtlinie: [SECURITY.md](SECURITY.md)
 - Hinweise zu Drittanbieter-Ressourcen: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)

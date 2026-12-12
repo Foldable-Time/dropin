@@ -35,7 +35,7 @@
 
 Dropin is a small, native-feeling package manager for Linux desktops — especially Cutefish. It installs local packages, keeps software updated, and uninstalls from the channels you already use, without a store.
 
-- 📦 **Install local packages** — `.deb`, `.rpm`, `.AppImage`, `.pkg.tar.*`
+- 📦 **Install local packages** — `.deb`, `.rpm`, `.AppImage`, `.pkg.tar.*`, `.tar.*`
 - 🔄 **Keep software fresh** — review and install updates from APT, Flatpak, and Snap
 - 🧹 **Uninstall from anywhere** — APT/dpkg, Flatpak, Snap, AppImage
 - 🧺 **Batch uninstall** — select multiple apps and remove them together
@@ -56,24 +56,24 @@ Dropin is a small, native-feeling package manager for Linux desktops — especia
 ### Debian / Ubuntu / Cutefish (`.deb`)
 
 ```sh
-wget https://github.com/jiehua1995/dropin/releases/download/v0.2.1/dropin_0.2.1_amd64.deb
-sudo apt install ./dropin_0.2.1_amd64.deb
+wget https://github.com/jiehua1995/dropin/releases/download/v0.2.2/dropin_0.2.2_amd64.deb
+sudo apt install ./dropin_0.2.2_amd64.deb
 ```
 
 ### Fedora / openSUSE (`.rpm`)
 
 ```sh
-wget https://github.com/jiehua1995/dropin/releases/download/v0.2.1/dropin-0.2.1-1.x86_64.rpm
-sudo dnf install ./dropin-0.2.1-1.x86_64.rpm
-# openSUSE: sudo zypper install ./dropin-0.2.1-1.x86_64.rpm
+wget https://github.com/jiehua1995/dropin/releases/download/v0.2.2/dropin-0.2.2-1.x86_64.rpm
+sudo dnf install ./dropin-0.2.2-1.x86_64.rpm
+# openSUSE: sudo zypper install ./dropin-0.2.2-1.x86_64.rpm
 ```
 
 ### AppImage (portable)
 
 ```sh
-wget https://github.com/jiehua1995/dropin/releases/download/v0.2.1/Dropin-0.2.1-x86_64.AppImage
-chmod +x ./Dropin-0.2.1-x86_64.AppImage
-./Dropin-0.2.1-x86_64.AppImage
+wget https://github.com/jiehua1995/dropin/releases/download/v0.2.2/Dropin-0.2.2-x86_64.AppImage
+chmod +x ./Dropin-0.2.2-x86_64.AppImage
+./Dropin-0.2.2-x86_64.AppImage
 ```
 
 > The AppImage contains only Dropin itself. System-level install/uninstall still needs the `dropin-helper` and polkit policy from the `.deb` or `.rpm`. User-level AppImage/Flatpak management works without root.
@@ -95,11 +95,19 @@ cargo build -p dropin -p dropin-helper
 
 ### Install a package
 
-- Double-click a `.deb`, `.rpm`, `.AppImage`, or `.pkg.tar.*`
+- Double-click a `.deb`, `.rpm`, `.AppImage`, `.pkg.tar.*`, or `.tar.*`
 - Or open Dropin and choose a file
 - Or drag the file into the window
 
 Review dependencies and config options, then hit **Install**.
+
+### Install a tar archive
+
+Dropin also installs application tar archives such as `Zotero-10.0.10_linux-x86_64.tar.xz`. It reads the bundled desktop entry and icon, extracts to `~/.local/opt`, and creates a launcher — no root required.
+
+<p align="center">
+  <img src="assets/screenshot-archive.png" alt="Installing a tar archive with Dropin" width="720">
+</p>
 
 ### Manage installed software
 
@@ -117,6 +125,7 @@ Supported sources:
 - 🔵 Flatpak (system and user)
 - 🟣 Snap
 - 🟢 AppImage installed by Dropin
+- 🟤 Archive installed by Dropin
 
 ### Update software
 
@@ -178,7 +187,7 @@ You can override it with `DROPIN_LANG=zh-CN|zh-TW|de|ko|en`.
 - Technical details, build, packaging, debugging, and limitations: [docs/TECHNICAL.md](docs/TECHNICAL.md)
 - Roadmap: [docs/ROADMAP.md](docs/ROADMAP.md)
 - Changelog: [CHANGELOG.md](CHANGELOG.md)
-- Release notes: [docs/RELEASE_NOTES_v0.2.1.md](docs/RELEASE_NOTES_v0.2.1.md)
+- Release notes: [docs/RELEASE_NOTES_v0.2.2.md](docs/RELEASE_NOTES_v0.2.2.md)
 - Contributing: [CONTRIBUTING.md](CONTRIBUTING.md)
 - Security policy: [SECURITY.md](SECURITY.md)
 - Third-party notices: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)

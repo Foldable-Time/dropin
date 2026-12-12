@@ -118,6 +118,8 @@ pub fn inspect<P: AsRef<Path>>(path: P) -> Result<PackageInfo, DebError> {
         icon_is_svg,
         desktop,
         desktop_file,
+        archive_root: None,
+        entry_exec: None,
         scripts,
         provides_launcher,
         requires_root: true,

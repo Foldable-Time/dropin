@@ -4,6 +4,16 @@ All notable changes to Dropin are documented here. The format is based on [Keep 
 
 ## [Unreleased]
 
+## [0.2.2] - 2026-12-12
+
+### Added
+
+- Install application tar archives: `.tar.xz`, `.tar.gz`, `.tar.zst`, `.tar.bz2`, and `.tar`.
+- Archive installs extract to `~/.local/opt/<id>`, create a menu launcher, and require no root.
+- Installed archives appear in the manager as **Archive** and can be uninstalled from Dropin.
+- Archive previews show the application name, version, architecture, icon, and executable from the tarball.
+- MIME associations for compressed tar archives, so Dropin can be chosen as their handler.
+
 ## [0.2.1] - 2026-12-12
 
 ### Changed

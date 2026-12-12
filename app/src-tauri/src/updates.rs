@@ -112,6 +112,7 @@ fn run_update_entries(app: AppHandle, entries: Vec<UpdateEntry>, all: bool) -> R
             Source::Flatpak => 1,
             Source::Snap => 3,
             Source::AppImage => 4,
+            Source::Tarball => 5,
         };
         groups
             .entry((rank, format!("{}:{}", entry.source.as_str(), entry.scope)))
@@ -145,7 +146,7 @@ fn run_update_entries(app: AppHandle, entries: Vec<UpdateEntry>, all: bool) -> R
             Source::Flatpak if scope == "user" => run_flatpak_user_update(&app, &target),
             Source::Flatpak => run_root_update(&app, "flatpak", &target, "system"),
             Source::Snap => run_root_update(&app, "snap", &target, "system"),
-            Source::AppImage => Ok((true, false)),
+            Source::AppImage | Source::Tarball => Ok((true, false)),
         };
 
         match result {

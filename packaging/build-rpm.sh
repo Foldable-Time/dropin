@@ -51,12 +51,12 @@ install -Dm644 "$ROOT/app/src-tauri/icons/icon.png" \
 mkdir -p "$PAYLOAD/usr/share/doc/dropin"
 cp "$ROOT/README.md" "$ROOT/LICENSE" "$ROOT/THIRD_PARTY_NOTICES.md" "$ROOT/docs/TECHNICAL.md" \
 	"$PAYLOAD/usr/share/doc/dropin/"
-cp "$ROOT/docs/RELEASE_NOTES_v0.2.1.md" "$PAYLOAD/usr/share/doc/dropin/RELEASE_NOTES.md"
+cp "$ROOT/docs/RELEASE_NOTES_v0.2.2.md" "$PAYLOAD/usr/share/doc/dropin/RELEASE_NOTES.md"
 
 cp -a "$PAYLOAD" "$WORK/SOURCES/payload"
 cp "$ROOT/README.md" "$ROOT/LICENSE" "$ROOT/THIRD_PARTY_NOTICES.md" "$ROOT/docs/TECHNICAL.md" \
 	"$WORK/SOURCES/"
-cp "$ROOT/docs/RELEASE_NOTES_v0.2.1.md" "$WORK/SOURCES/RELEASE_NOTES.md"
+cp "$ROOT/docs/RELEASE_NOTES_v0.2.2.md" "$WORK/SOURCES/RELEASE_NOTES.md"
 sed "s/^Version:.*/Version:        $VERSION/" "$ROOT/packaging/dropin.spec" \
 	>"$WORK/SPECS/dropin.spec"
 

@@ -6,6 +6,7 @@ license.workspace = true
 
 [dependencies]
 base64 = "0.22"
+bzip2 = "0.5"
 flate2 = "1"
 serde = { workspace = true }
 thiserror = { workspace = true }

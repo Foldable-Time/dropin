@@ -35,7 +35,7 @@
 
 Dropin 是一个小巧、贴近原生桌面体验的 Linux 软件包管理器，尤其适合 Cutefish。它不需要软件商店，就能安装本地软件包、保持软件更新，并卸载你已经在用的各种渠道的软件。
 
-- 📦 **安装本地软件包** — `.deb`、`.rpm`、`.AppImage`、`.pkg.tar.*`
+- 📦 **安装本地软件包** — `.deb`、`.rpm`、`.AppImage`、`.pkg.tar.*`、`.tar.*`
 - 🔄 **保持软件最新** — 查看并安装 APT、Flatpak、Snap 的更新
 - 🧹 **统一卸载** — APT/dpkg、Flatpak、Snap、AppImage
 - 🧺 **批量卸载** — 勾选多个应用，一次处理
@@ -56,24 +56,24 @@ Dropin 是一个小巧、贴近原生桌面体验的 Linux 软件包管理器，
 ### Debian / Ubuntu / Cutefish（`.deb`）
 
 ```sh
-wget https://github.com/jiehua1995/dropin/releases/download/v0.2.1/dropin_0.2.1_amd64.deb
-sudo apt install ./dropin_0.2.1_amd64.deb
+wget https://github.com/jiehua1995/dropin/releases/download/v0.2.2/dropin_0.2.2_amd64.deb
+sudo apt install ./dropin_0.2.2_amd64.deb
 ```
 
 ### Fedora / openSUSE（`.rpm`）
 
 ```sh
-wget https://github.com/jiehua1995/dropin/releases/download/v0.2.1/dropin-0.2.1-1.x86_64.rpm
-sudo dnf install ./dropin-0.2.1-1.x86_64.rpm
-# openSUSE: sudo zypper install ./dropin-0.2.1-1.x86_64.rpm
+wget https://github.com/jiehua1995/dropin/releases/download/v0.2.2/dropin-0.2.2-1.x86_64.rpm
+sudo dnf install ./dropin-0.2.2-1.x86_64.rpm
+# openSUSE: sudo zypper install ./dropin-0.2.2-1.x86_64.rpm
 ```
 
 ### AppImage（便携版）
 
 ```sh
-wget https://github.com/jiehua1995/dropin/releases/download/v0.2.1/Dropin-0.2.1-x86_64.AppImage
-chmod +x ./Dropin-0.2.1-x86_64.AppImage
-./Dropin-0.2.1-x86_64.AppImage
+wget https://github.com/jiehua1995/dropin/releases/download/v0.2.2/Dropin-0.2.2-x86_64.AppImage
+chmod +x ./Dropin-0.2.2-x86_64.AppImage
+./Dropin-0.2.2-x86_64.AppImage
 ```
 
 > AppImage 只包含 Dropin 本体。系统级安装/卸载仍然需要 `.deb` 或 `.rpm` 提供的 `dropin-helper` 和 polkit policy。用户级 AppImage/Flatpak 管理不需要 root。
@@ -95,11 +95,19 @@ cargo build -p dropin -p dropin-helper
 
 ### 安装软件包
 
-- 双击 `.deb`、`.rpm`、`.AppImage` 或 `.pkg.tar.*`
+- 双击 `.deb`、`.rpm`、`.AppImage`、`.pkg.tar.*` 或 `.tar.*`
 - 或打开 Dropin，选择一个文件
 - 也可以直接把文件拖进窗口
 
 确认依赖和配置选项后，点击 **安装**。
+
+### 安装 tar 压缩包
+
+Dropin 也可以安装应用压缩包，例如 `Zotero-10.0.10_linux-x86_64.tar.xz`。它会读取包内的桌面入口和图标，解压到 `~/.local/opt` 并创建启动器，不需要 root 权限。
+
+<p align="center">
+  <img src="assets/screenshot-archive.png" alt="使用 Dropin 安装 tar 压缩包" width="720">
+</p>
 
 ### 管理已安装软件
 
@@ -117,6 +125,7 @@ dropin
 - 🔵 Flatpak（系统级和用户级）
 - 🟣 Snap
 - 🟢 Dropin 安装的 AppImage
+- 🟤 Dropin 安装的压缩包
 
 ### 升级软件
 
@@ -178,7 +187,7 @@ dropin
 - 技术细节、构建、打包、调试和已知限制：[docs/TECHNICAL.md](docs/TECHNICAL.md)
 - 路线图：[docs/ROADMAP.md](docs/ROADMAP.md)
 - 更新日志：[CHANGELOG.md](CHANGELOG.md)
-- Release notes：[docs/RELEASE_NOTES_v0.2.1.md](docs/RELEASE_NOTES_v0.2.1.md)
+- Release notes：[docs/RELEASE_NOTES_v0.2.2.md](docs/RELEASE_NOTES_v0.2.2.md)
 - 参与贡献：[CONTRIBUTING.md](CONTRIBUTING.md)
 - 安全策略：[SECURITY.md](SECURITY.md)
 - 第三方资源：[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)

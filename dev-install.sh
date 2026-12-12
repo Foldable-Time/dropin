@@ -58,7 +58,12 @@ if [[ "${1:-}" == "--default" ]]; then
 		application/vnd.appimage \
 		application/x-iso9660-appimage \
 		application/x-appimage \
-		application/x-arch-package; do
+		application/x-arch-package \
+		application/x-compressed-tar \
+		application/x-xz-compressed-tar \
+		application/x-bzip2-compressed-tar \
+		application/x-zstd-compressed-tar \
+		application/x-tar; do
 		xdg-mime default dropin.desktop "$mime"
 	done
 	echo "已把 Linux 软件包默认交给 Dropin 打开。"

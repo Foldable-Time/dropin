@@ -70,6 +70,24 @@ pub fn remove_appimage(
     delete_user_data: bool,
     log: &mut dyn FnMut(String),
 ) -> Result<(), String> {
+    remove_portable(app, delete_user_data, false, log)
+}
+
+/// 清理 Dropin 以 tar 包形式安装的应用目录、启动器、图标和可选的用户数据。
+pub fn remove_tarball(
+    app: &InstalledApp,
+    delete_user_data: bool,
+    log: &mut dyn FnMut(String),
+) -> Result<(), String> {
+    remove_portable(app, delete_user_data, true, log)
+}
+
+fn remove_portable(
+    app: &InstalledApp,
+    delete_user_data: bool,
+    tarball: bool,
+    log: &mut dyn FnMut(String),
+) -> Result<(), String> {
     let Some(home) = std::env::var_os("HOME").map(PathBuf::from) else {
         return Err("HOME is not set".to_string());
     };
@@ -84,7 +102,22 @@ pub fn remove_appimage(
 
     remove_desktop_shortcuts(&home, app, log, &mut errors);
 
-    if let Some(binary) = app.binary_path.as_deref() {
+    if tarball {
+        if let Some(directory) = app.install_dir.as_deref() {
+            let path = Path::new(directory);
+            let safe = !path
+                .components()
+                .any(|component| matches!(component, std::path::Component::ParentDir));
+            let opt_root = home.join(".local/opt");
+            if safe && path.starts_with(&opt_root) && path != opt_root {
+                trash_or_remove_tree(path, log, &mut errors);
+            } else {
+                errors.push(format!(
+                    "refusing to remove archive install outside ~/.local/opt: {directory}"
+                ));
+            }
+        }
+    } else if let Some(binary) = app.binary_path.as_deref() {
         let path = Path::new(binary);
         let safe = !path
             .components()
@@ -129,6 +162,30 @@ fn trash_or_remove(path: &Path, log: &mut dyn FnMut(String), errors: &mut Vec<St
         return;
     }
     match std::fs::remove_file(path) {
+        Ok(()) => log(format!("Removed {}", path.display())),
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => {}
+        Err(error) => {
+            log(format!("Could not remove {}: {error}", path.display()));
+            errors.push(format!("{}: {error}", path.display()));
+        }
+    }
+}
+
+fn trash_or_remove_tree(path: &Path, log: &mut dyn FnMut(String), errors: &mut Vec<String>) {
+    if !path.exists() {
+        return;
+    }
+    let trashed = Command::new("gio")
+        .args(["trash"])
+        .arg(path)
+        .status()
+        .map(|status| status.success())
+        .unwrap_or(false);
+    if trashed && !path.exists() {
+        log(format!("Moved to trash: {}", path.display()));
+        return;
+    }
+    match std::fs::remove_dir_all(path) {
         Ok(()) => log(format!("Removed {}", path.display())),
         Err(error) if error.kind() == std::io::ErrorKind::NotFound => {}
         Err(error) => {

@@ -14,6 +14,7 @@ pub mod desktop;
 pub mod model;
 pub mod plan;
 pub mod rpm;
+pub mod tarball;
 pub mod version;
 
 use std::fs::File;
@@ -22,6 +23,7 @@ use std::path::{Path, PathBuf};
 
 pub use model::{DesktopEntry, PackageInfo, PackageKind};
 pub use plan::{parse_simulate, SimAction, SimItem, SimPlan};
+pub use tarball::extract as extract_tarball;
 pub use version::compare_versions;
 
 #[derive(Debug, thiserror::Error)]
@@ -30,6 +32,8 @@ pub enum Error {
     Deb(#[from] deb::DebError),
     #[error(transparent)]
     AppImage(#[from] appimage::AppImageError),
+    #[error(transparent)]
+    Tar(#[from] tarball::TarError),
     #[error(transparent)]
     Io(#[from] std::io::Error),
     #[error("unsupported file format: {0}")]
@@ -80,8 +84,13 @@ pub fn detect(path: &Path) -> Result<PackageKind, Error> {
         return Ok(PackageKind::Arch);
     }
 
+    if tarball::is_tarball_name(&name) {
+        return Ok(PackageKind::Tar);
+    }
+
     Err(Error::Unsupported(
-        "unrecognized package format (supported: .deb / .rpm / .AppImage / .pkg.tar.*)".into(),
+        "unrecognized package format (supported: .deb / .rpm / .AppImage / .pkg.tar.* / .tar.*)"
+            .into(),
     ))
 }
 
@@ -95,6 +104,7 @@ pub fn inspect<P: AsRef<Path>>(path: P) -> Result<PackageInfo, Error> {
         PackageKind::AppImage => appimage::inspect(path)?,
         PackageKind::Rpm => rpm::inspect(path)?,
         PackageKind::Arch => arch::inspect(path)?,
+        PackageKind::Tar => tarball::inspect(path)?,
     };
 
     info.kind = kind;

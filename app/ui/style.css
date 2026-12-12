@@ -1470,6 +1470,11 @@ details.list[open] summary::before {
   background: color-mix(in srgb, #35c28a 15%, transparent);
 }
 
+.app-badge.source-tarball {
+  color: #8b7cf6;
+  background: color-mix(in srgb, #8b7cf6 15%, transparent);
+}
+
 .app-badge.locked {
   display: inline-grid;
   place-items: center;

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# 构建 v0.2.1 的 release 资产：deb / rpm / AppImage。
+# 构建 v0.2.2 的 release 资产：deb / rpm / AppImage。
 # Flatpak 暂不构建，原因见 docs/TECHNICAL.md 的 Flatpak 说明。
 #
 set -euo pipefail

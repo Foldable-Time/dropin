@@ -35,7 +35,7 @@
 
 Dropin은 특히 Cutefish에 잘 어울리는 작고 네이티브한 느낌의 Linux 패키지 관리자입니다. 스토어 없이도 로컬 패키지를 설치하고, 소프트웨어를 최신 상태로 유지하며, 이미 사용 중인 여러 채널의 소프트웨어를 제거할 수 있습니다.
 
-- 📦 **로컬 패키지 설치** — `.deb`, `.rpm`, `.AppImage`, `.pkg.tar.*`
+- 📦 **로컬 패키지 설치** — `.deb`, `.rpm`, `.AppImage`, `.pkg.tar.*`, `.tar.*`
 - 🔄 **소프트웨어 최신 유지** — APT, Flatpak, Snap 업데이트 확인 및 설치
 - 🧹 **한곳에서 제거** — APT/dpkg, Flatpak, Snap, AppImage
 - 🧺 **일괄 제거** — 여러 앱을 선택해 한 번에 제거
@@ -56,24 +56,24 @@ Dropin은 특히 Cutefish에 잘 어울리는 작고 네이티브한 느낌의 L
 ### Debian / Ubuntu / Cutefish (`.deb`)
 
 ```sh
-wget https://github.com/jiehua1995/dropin/releases/download/v0.2.1/dropin_0.2.1_amd64.deb
-sudo apt install ./dropin_0.2.1_amd64.deb
+wget https://github.com/jiehua1995/dropin/releases/download/v0.2.2/dropin_0.2.2_amd64.deb
+sudo apt install ./dropin_0.2.2_amd64.deb
 ```
 
 ### Fedora / openSUSE (`.rpm`)
 
 ```sh
-wget https://github.com/jiehua1995/dropin/releases/download/v0.2.1/dropin-0.2.1-1.x86_64.rpm
-sudo dnf install ./dropin-0.2.1-1.x86_64.rpm
-# openSUSE: sudo zypper install ./dropin-0.2.1-1.x86_64.rpm
+wget https://github.com/jiehua1995/dropin/releases/download/v0.2.2/dropin-0.2.2-1.x86_64.rpm
+sudo dnf install ./dropin-0.2.2-1.x86_64.rpm
+# openSUSE: sudo zypper install ./dropin-0.2.2-1.x86_64.rpm
 ```
 
 ### AppImage (휴대용)
 
 ```sh
-wget https://github.com/jiehua1995/dropin/releases/download/v0.2.1/Dropin-0.2.1-x86_64.AppImage
-chmod +x ./Dropin-0.2.1-x86_64.AppImage
-./Dropin-0.2.1-x86_64.AppImage
+wget https://github.com/jiehua1995/dropin/releases/download/v0.2.2/Dropin-0.2.2-x86_64.AppImage
+chmod +x ./Dropin-0.2.2-x86_64.AppImage
+./Dropin-0.2.2-x86_64.AppImage
 ```
 
 > AppImage에는 Dropin 본체만 포함됩니다. 시스템 수준 설치/제거에는 `.deb` 또는 `.rpm`이 제공하는 `dropin-helper`와 polkit policy가 필요합니다. 사용자 수준 AppImage/Flatpak 관리는 root 없이 동작합니다.
@@ -95,11 +95,19 @@ cargo build -p dropin -p dropin-helper
 
 ### 패키지 설치
 
-- `.deb`, `.rpm`, `.AppImage`, `.pkg.tar.*` 파일을 더블클릭
+- `.deb`, `.rpm`, `.AppImage`, `.pkg.tar.*`, `.tar.*` 파일을 더블클릭
 - 또는 Dropin을 열고 파일 선택
 - 또는 파일을 창으로 끌어다 놓기
 
 의존성과 설정 옵션을 확인한 뒤 **설치**를 누르세요.
+
+### tar 압축 파일 설치
+
+Dropin은 `Zotero-10.0.10_linux-x86_64.tar.xz` 같은 애플리케이션 압축 파일도 설치합니다. 포함된 데스크톱 항목과 아이콘을 읽고 `~/.local/opt`에 압축을 풀어 실행기를 만듭니다. root 권한이 필요하지 않습니다.
+
+<p align="center">
+  <img src="assets/screenshot-archive.png" alt="Dropin으로 tar 압축 파일 설치" width="720">
+</p>
 
 ### 설치된 소프트웨어 관리
 
@@ -117,6 +125,7 @@ dropin
 - 🔵 Flatpak (시스템 및 사용자)
 - 🟣 Snap
 - 🟢 Dropin이 설치한 AppImage
+- 🟤 Dropin이 설치한 압축 파일
 
 ### 소프트웨어 업데이트
 
@@ -178,7 +187,7 @@ dropin
 - 기술 세부 사항, 빌드, 패키징, 디버깅 및 제한 사항: [docs/TECHNICAL.md](docs/TECHNICAL.md)
 - 로드맵: [docs/ROADMAP.md](docs/ROADMAP.md)
 - 변경 로그: [CHANGELOG.md](CHANGELOG.md)
-- 릴리스 노트: [docs/RELEASE_NOTES_v0.2.1.md](docs/RELEASE_NOTES_v0.2.1.md)
+- 릴리스 노트: [docs/RELEASE_NOTES_v0.2.2.md](docs/RELEASE_NOTES_v0.2.2.md)
 - 기여: [CONTRIBUTING.md](CONTRIBUTING.md)
 - 보안 정책: [SECURITY.md](SECURITY.md)
 - 타사 리소스: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)

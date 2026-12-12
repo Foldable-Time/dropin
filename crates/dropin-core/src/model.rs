@@ -11,6 +11,7 @@ pub enum PackageKind {
     Rpm,
     AppImage,
     Arch,
+    Tar,
 }
 
 impl PackageKind {
@@ -20,6 +21,7 @@ impl PackageKind {
             PackageKind::Rpm => "RPM",
             PackageKind::AppImage => "AppImage",
             PackageKind::Arch => "Arch",
+            PackageKind::Tar => "Archive",
         }
     }
 }
@@ -63,6 +65,12 @@ pub struct PackageInfo {
     /// 包内 `.desktop` 的文件名（例如 `foo.desktop`），用于避免重复创建启动器。
     #[serde(skip_serializing_if = "Option::is_none")]
     pub desktop_file: Option<String>,
+    /// tar 包内单一顶层目录，例如 `Zotero_linux-x86_64`。
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub archive_root: Option<String>,
+    /// tar 包内可执行文件的相对路径，例如 `Zotero_linux-x86_64/zotero`。
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub entry_exec: Option<String>,
     pub scripts: Vec<String>,
     /// 软件包本身是否自带（或安装时会自动创建）桌面启动器。
     pub provides_launcher: bool,
@@ -96,6 +104,8 @@ impl PackageInfo {
             icon_is_svg: false,
             desktop: None,
             desktop_file: None,
+            archive_root: None,
+            entry_exec: None,
             scripts: Vec::new(),
             provides_launcher: false,
             requires_root: true,

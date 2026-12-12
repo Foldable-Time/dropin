@@ -246,15 +246,15 @@
 
   function launcherExec(pkg) {
     const fallback =
-      pkg.kind === "appimage"
+      pkg.kind === "appimage" || pkg.kind === "tar"
         ? state.launchExec || state.path
         : `/usr/bin/${pkg.id}`;
-    return pkg.kind === "appimage"
-      ? fallback || ""
-      : state.launchExec ||
-          (pkg.desktop && pkg.desktop.exec) ||
-          fallback ||
-          "";
+    return (
+      state.launchExec ||
+      (pkg.desktop && pkg.desktop.exec) ||
+      fallback ||
+      ""
+    );
   }
 
 
@@ -266,7 +266,16 @@
       lower.endsWith(".appimage") ||
       lower.endsWith(".pkg.tar.zst") ||
       lower.endsWith(".pkg.tar.xz") ||
-      lower.endsWith(".pkg.tar.gz")
+      lower.endsWith(".pkg.tar.gz") ||
+      lower.endsWith(".tar") ||
+      lower.endsWith(".tar.xz") ||
+      lower.endsWith(".txz") ||
+      lower.endsWith(".tar.gz") ||
+      lower.endsWith(".tgz") ||
+      lower.endsWith(".tar.zst") ||
+      lower.endsWith(".tzst") ||
+      lower.endsWith(".tar.bz2") ||
+      lower.endsWith(".tbz2")
     );
   }
 
@@ -277,6 +286,7 @@
         rpm: "RPM",
         appimage: "AppImage",
         arch: "Arch",
+        tar: "Archive",
       }[kind] || kind
     );
   }
@@ -476,7 +486,7 @@
     } else {
       icon.removeAttribute("src");
       icon.classList.add("hidden");
-      fallback.textContent = "DEB";
+      fallback.textContent = pkg.kind === "tar" ? "TAR" : "DEB";
       fallback.classList.remove("hidden");
     }
 
@@ -500,6 +510,9 @@
       if (pkg.kind === "appimage") {
         main.append(planBadge("check", "ok"));
         main.append(el("div", "plan-text", t("plan.appimage")));
+      } else if (pkg.kind === "tar") {
+        main.append(planBadge("check", "ok"));
+        main.append(el("div", "plan-text", t("plan.tarball")));
       } else if (pkg.kind === "rpm" || pkg.kind === "arch") {
         main.append(planBadge("package"));
         main.append(
@@ -1041,6 +1054,7 @@
         flatpak: "Flatpak",
         snap: "Snap",
         appimage: "AppImage",
+        tarball: t("manage.archive"),
       }[app.source] || app.source;
     if (app.source === "flatpak" && app.scope) {
       return `${label} · ${app.scope}`;
@@ -2624,7 +2638,10 @@
             state.removeMode = "purge";
             await refreshRemovePreview();
           }
-          if (flags.manageDemoRemove && app.source === "appimage") {
+          if (
+            flags.manageDemoRemove &&
+            (app.source === "appimage" || app.source === "tarball")
+          ) {
             await startRemove();
           }
         }

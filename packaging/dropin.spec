@@ -1,5 +1,5 @@
 Name:           dropin
-Version:        0.2.1
+Version:        0.2.2
 Release:        1%{?dist}
 Summary:        Universal installer and software manager for Linux
 License:        MIT
@@ -58,6 +58,9 @@ gtk-update-icon-cache -q -t -f /usr/share/icons/hicolor || :
 %attr(0644,root,root) /usr/share/doc/dropin/RELEASE_NOTES.md
 
 %changelog
+* Sat Dec 12 2026 Jiehua <fdjiehua@gmail.com> - 0.2.2-1
+- Add support for installing tar.xz, tar.gz, tar.zst, tar.bz2 and tar application archives
+
 * Sat Dec 12 2026 Jiehua <fdjiehua@gmail.com> - 0.2.1-1
 - Merge the installer and manager into a single Dropin launcher
 
