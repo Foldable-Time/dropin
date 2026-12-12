@@ -35,6 +35,10 @@
 
 Dropin is a small, native-feeling package manager for Linux desktops — especially Cutefish. It installs local packages, keeps software updated, and uninstalls from the channels you already use, without a store.
 
+| 📦 Install anything | 🔄 Stay up to date | 🧹 Keep it clean |
+| :--- | :--- | :--- |
+| `.deb`, `.rpm`, `.AppImage`, `.pkg.tar.*`, `.tar.*`; manage Flatpak and Snap apps | APT, Flatpak, and Snap updates — one app or all at once | Unused dependencies, package cache, Flatpak runtimes, and batch removal |
+
 - 📦 **Install local packages** — `.deb`, `.rpm`, `.AppImage`, `.pkg.tar.*`, `.tar.*`
 - 🔄 **Keep software fresh** — review and install updates from APT, Flatpak, and Snap
 - 🧹 **Uninstall from anywhere** — APT/dpkg, Flatpak, Snap, AppImage
@@ -47,11 +51,30 @@ Dropin is a small, native-feeling package manager for Linux desktops — especia
 - 🖥️ **Native Cutefish look** — follows your dark/light theme and accent color
 - 🌍 **Multilingual UI** — English, Simplified/Traditional Chinese, German, Korean
 
-<p align="center">
-  <img src="assets/screenshot-manager.png" alt="Dropin installed software manager" width="720">
-</p>
+## 📸 Screenshots
+
+<table>
+  <tr>
+    <td width="50%"><img src="assets/screenshot-manager.png" alt="Dropin installed software"><br><sub><b>Installed software</b></sub></td>
+    <td width="50%"><img src="assets/screenshot-archive.png" alt="Dropin archive install"><br><sub><b>Archive install</b></sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="assets/screenshot-cleanup.png" alt="Dropin system cleanup"><br><sub><b>System cleanup</b></sub></td>
+    <td width="50%"><img src="assets/screenshot-uninstall.png" alt="Dropin uninstall dialog"><br><sub><b>Safe uninstall</b></sub></td>
+  </tr>
+  <tr>
+    <td colspan="2" align="center"><img src="assets/screenshot-self-update.png" alt="Dropin update available" width="680"><br><sub><b>Built-in Dropin updates</b></sub></td>
+  </tr>
+</table>
 
 ## 🚀 Install
+
+| Platform | Download |
+| :--- | :--- |
+| Debian / Ubuntu / Cutefish | [dropin_0.2.2_amd64.deb](https://github.com/jiehua1995/dropin/releases/download/v0.2.2/dropin_0.2.2_amd64.deb) |
+| Fedora / openSUSE | [dropin-0.2.2-1.x86_64.rpm](https://github.com/jiehua1995/dropin/releases/download/v0.2.2/dropin-0.2.2-1.x86_64.rpm) |
+| Portable | [Dropin-0.2.2-x86_64.AppImage](https://github.com/jiehua1995/dropin/releases/download/v0.2.2/Dropin-0.2.2-x86_64.AppImage) |
+| Verify downloads | [checksums.txt](https://github.com/jiehua1995/dropin/releases/download/v0.2.2/checksums.txt) |
 
 ### Debian / Ubuntu / Cutefish (`.deb`)
 
@@ -93,6 +116,14 @@ cargo build -p dropin -p dropin-helper
 
 ## 🧑‍💻 Usage
 
+| Format | Installer | Manage | Notes |
+| :--- | :--- | :---: | :--- |
+| `.deb` | APT | ✅ | dependency preview, purge, protected packages |
+| `.rpm` | dnf / zypper / rpm | ✅ | resolved by the system package manager |
+| `.AppImage` | user install | ✅ | launcher + icon, no root |
+| `.pkg.tar.*` | pacman | ✅ | Arch packages |
+| `.tar.*` | Dropin | ✅ | app archives such as Zotero, no root |
+
 ### Install a package
 
 - Double-click a `.deb`, `.rpm`, `.AppImage`, `.pkg.tar.*`, or `.tar.*`
@@ -104,10 +135,6 @@ Review dependencies and config options, then hit **Install**.
 ### Install a tar archive
 
 Dropin also installs application tar archives such as `Zotero-10.0.10_linux-x86_64.tar.xz`. It reads the bundled desktop entry and icon, extracts to `~/.local/opt`, and creates a launcher — no root required.
-
-<p align="center">
-  <img src="assets/screenshot-archive.png" alt="Installing a tar archive with Dropin" width="720">
-</p>
 
 ### Manage installed software
 
@@ -121,11 +148,13 @@ By default, Dropin lists apps with desktop entries. Enable **Show all packages**
 
 Supported sources:
 
-- 🟠 APT / dpkg
-- 🔵 Flatpak (system and user)
-- 🟣 Snap
-- 🟢 AppImage installed by Dropin
-- 🟤 Archive installed by Dropin
+| Source | Updates | Uninstall | Notes |
+| :--- | :---: | :---: | :--- |
+| 🟠 APT / dpkg | ✅ | ✅ | dependency preview and protected packages |
+| 🔵 Flatpak | ✅ | ✅ | system and user installations |
+| 🟣 Snap | ✅ | ✅ | system packages |
+| 🟢 AppImage | — | ✅ | installed by Dropin in user space |
+| 🟤 Archive | — | ✅ | installed under `~/.local/opt` |
 
 ### Update software
 
@@ -137,10 +166,6 @@ Click **Uninstall** on the right side of an app:
 
 - **Keep settings** — remove the app, keep config files and user data
 - **Purge everything** — also remove system config and optional user data
-
-<p align="center">
-  <img src="assets/screenshot-uninstall.png" alt="Dropin uninstall dialog" width="620">
-</p>
 
 System-essential packages, core desktop components, and Dropin itself are marked as **Protected** and cannot be removed from the UI. Dropin warns if an app appears to be running, and moves AppImage files to the desktop trash when possible.
 
@@ -158,39 +183,35 @@ Open the **Cleanup** tab to see:
 
 Each action has its own button and logs, so you can decide what to clean.
 
-<p align="center">
-  <img src="assets/screenshot-cleanup.png" alt="Dropin system cleanup" width="720">
-</p>
-
 ### Dropin updates
 
 Dropin checks for a newer release when the manager starts. If one is available, a banner shows the version and offers **Update Dropin**. The `.deb` and `.rpm` builds download the matching package from GitHub, verify its SHA-256 checksum, install it through polkit, and ask you to restart. AppImage users are taken to the release page.
 
-<p align="center">
-  <img src="assets/screenshot-self-update.png" alt="Dropin update available" width="720">
-</p>
-
 ## 🌍 Languages
 
-The app follows your system language:
+The app follows your system language. Override it with `DROPIN_LANG=zh-CN|zh-TW|de|ko|en`.
 
-- English
-- 简体中文 (Simplified Chinese)
-- 繁體中文 (Traditional Chinese)
-- Deutsch (German)
-- 한국어 (Korean)
-
-You can override it with `DROPIN_LANG=zh-CN|zh-TW|de|ko|en`.
+| Language | Override |
+| :--- | :--- |
+| English | `en` |
+| 简体中文 | `zh-CN` |
+| 繁體中文 | `zh-TW` |
+| Deutsch | `de` |
+| 한국어 | `ko` |
+| Follow system | — |
 
 ## 📖 Documentation
 
-- Technical details, build, packaging, debugging, and limitations: [docs/TECHNICAL.md](docs/TECHNICAL.md)
-- Roadmap: [docs/ROADMAP.md](docs/ROADMAP.md)
-- Changelog: [CHANGELOG.md](CHANGELOG.md)
-- Release notes: [docs/RELEASE_NOTES_v0.2.2.md](docs/RELEASE_NOTES_v0.2.2.md)
-- Contributing: [CONTRIBUTING.md](CONTRIBUTING.md)
-- Security policy: [SECURITY.md](SECURITY.md)
-- Third-party notices: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)
+| Document | What's inside |
+| :--- | :--- |
+| [Documentation index](docs/README.md) | every guide in one place |
+| [Technical details](docs/TECHNICAL.md) | architecture, security, build, packaging, limitations |
+| [Roadmap](docs/ROADMAP.md) | planned releases and ideas |
+| [Changelog](CHANGELOG.md) | release history |
+| [Release notes](docs/RELEASE_NOTES_v0.2.2.md) | latest release |
+| [Contributing](CONTRIBUTING.md) | development workflow |
+| [Security](SECURITY.md) | vulnerability reporting |
+| [Third-party notices](THIRD_PARTY_NOTICES.md) | bundled licenses |
 
 ## 🤝 Contributing
 

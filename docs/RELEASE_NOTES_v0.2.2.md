@@ -5,10 +5,12 @@ Dropin can now install application tar archives such as Zotero's
 
 ## Downloads
 
-- `dropin_0.2.2_amd64.deb` — Debian / Ubuntu / Cutefish
-- `dropin-0.2.2-1.x86_64.rpm` — Fedora / openSUSE
-- `Dropin-0.2.2-x86_64.AppImage` — portable build
-- `checksums.txt` — SHA-256 checksums
+| Platform | Package |
+| :--- | :--- |
+| Debian / Ubuntu / Cutefish | [dropin_0.2.2_amd64.deb](https://github.com/jiehua1995/dropin/releases/download/v0.2.2/dropin_0.2.2_amd64.deb) |
+| Fedora / openSUSE | [dropin-0.2.2-1.x86_64.rpm](https://github.com/jiehua1995/dropin/releases/download/v0.2.2/dropin-0.2.2-1.x86_64.rpm) |
+| Portable | [Dropin-0.2.2-x86_64.AppImage](https://github.com/jiehua1995/dropin/releases/download/v0.2.2/Dropin-0.2.2-x86_64.AppImage) |
+| Verify downloads | [checksums.txt](https://github.com/jiehua1995/dropin/releases/download/v0.2.2/checksums.txt) |
 
 ## What's new
 

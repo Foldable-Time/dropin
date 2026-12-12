@@ -2,6 +2,17 @@
 
 This document is for development and maintenance. It covers the internal structure, install/uninstall flows, security boundaries, and packaging. For end-user instructions, see the [README](../README.md).
 
+## Quick reference
+
+| Task | Command | More |
+| :--- | :--- | :--- |
+| Build the app and helper | `cargo build -p dropin -p dropin-helper` | [Building](#8-building-and-debugging) |
+| Install for development | `./dev-install.sh --default` | [Building](#8-building-and-debugging) |
+| List installed apps | `cargo run -p dropin-cli -- list` | [Building](#8-building-and-debugging) |
+| Inspect a package | `cargo run -p dropin-cli -- inspect foo.deb` | [Building](#8-building-and-debugging) |
+| Build release assets | `./packaging/build-all.sh` | [Packaging](#9-packaging) |
+| Run checks | `cargo fmt --all --check && cargo check --workspace && cargo test --workspace` | [Tests](#8-building-and-debugging) |
+
 ## 1. Project Layout
 
 ```text

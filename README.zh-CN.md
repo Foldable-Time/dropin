@@ -35,6 +35,10 @@
 
 Dropin 是一个小巧、贴近原生桌面体验的 Linux 软件包管理器，尤其适合 Cutefish。它不需要软件商店，就能安装本地软件包、保持软件更新，并卸载你已经在用的各种渠道的软件。
 
+| 📦 想装就装 | 🔄 保持最新 | 🧹 保持干净 |
+| :--- | :--- | :--- |
+| `.deb`、`.rpm`、`.AppImage`、`.pkg.tar.*`、`.tar.*`；管理 Flatpak 和 Snap 应用 | APT、Flatpak、Snap 更新，支持单个或全部升级 | 清理无用依赖、软件包缓存、Flatpak 运行时，支持批量卸载 |
+
 - 📦 **安装本地软件包** — `.deb`、`.rpm`、`.AppImage`、`.pkg.tar.*`、`.tar.*`
 - 🔄 **保持软件最新** — 查看并安装 APT、Flatpak、Snap 的更新
 - 🧹 **统一卸载** — APT/dpkg、Flatpak、Snap、AppImage
@@ -47,11 +51,30 @@ Dropin 是一个小巧、贴近原生桌面体验的 Linux 软件包管理器，
 - 🖥️ **Cutefish 原生观感** — 跟随系统深浅色和强调色
 - 🌍 **多语言界面** — 英语、简体/繁体中文、德语、韩语
 
-<p align="center">
-  <img src="assets/screenshot-manager.png" alt="Dropin 已安装软件管理器" width="720">
-</p>
+## 📸 界面截图
+
+<table>
+  <tr>
+    <td width="50%"><img src="assets/screenshot-manager.png" alt="Dropin 已安装软件"><br><sub><b>已安装软件</b></sub></td>
+    <td width="50%"><img src="assets/screenshot-archive.png" alt="Dropin 压缩包安装"><br><sub><b>压缩包安装</b></sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="assets/screenshot-cleanup.png" alt="Dropin 系统清理"><br><sub><b>系统清理</b></sub></td>
+    <td width="50%"><img src="assets/screenshot-uninstall.png" alt="Dropin 安全卸载"><br><sub><b>安全卸载</b></sub></td>
+  </tr>
+  <tr>
+    <td colspan="2" align="center"><img src="assets/screenshot-self-update.png" alt="Dropin 发现新版本" width="680"><br><sub><b>Dropin 自身更新</b></sub></td>
+  </tr>
+</table>
 
 ## 🚀 安装
+
+| 平台 | 下载 |
+| :--- | :--- |
+| Debian / Ubuntu / Cutefish | [dropin_0.2.2_amd64.deb](https://github.com/jiehua1995/dropin/releases/download/v0.2.2/dropin_0.2.2_amd64.deb) |
+| Fedora / openSUSE | [dropin-0.2.2-1.x86_64.rpm](https://github.com/jiehua1995/dropin/releases/download/v0.2.2/dropin-0.2.2-1.x86_64.rpm) |
+| 便携版 | [Dropin-0.2.2-x86_64.AppImage](https://github.com/jiehua1995/dropin/releases/download/v0.2.2/Dropin-0.2.2-x86_64.AppImage) |
+| 校验下载 | [checksums.txt](https://github.com/jiehua1995/dropin/releases/download/v0.2.2/checksums.txt) |
 
 ### Debian / Ubuntu / Cutefish（`.deb`）
 
@@ -68,7 +91,7 @@ sudo dnf install ./dropin-0.2.2-1.x86_64.rpm
 # openSUSE: sudo zypper install ./dropin-0.2.2-1.x86_64.rpm
 ```
 
-### AppImage（便携版）
+### AppImage（攜帶版）
 
 ```sh
 wget https://github.com/jiehua1995/dropin/releases/download/v0.2.2/Dropin-0.2.2-x86_64.AppImage
@@ -93,6 +116,14 @@ cargo build -p dropin -p dropin-helper
 
 ## 🧑‍💻 使用
 
+| 格式 | 安装方式 | 管理 | 说明 |
+| :--- | :--- | :---: | :--- |
+| `.deb` | APT | ✅ | 依赖预览、彻底清除、受保护软件包 |
+| `.rpm` | dnf / zypper / rpm | ✅ | 由系统包管理器处理依赖 |
+| `.AppImage` | 用户态安装 | ✅ | 自动创建启动器和图标，不需要 root |
+| `.pkg.tar.*` | pacman | ✅ | Arch 软件包 |
+| `.tar.*` | Dropin | ✅ | Zotero 等应用压缩包，不需要 root |
+
 ### 安装软件包
 
 - 双击 `.deb`、`.rpm`、`.AppImage`、`.pkg.tar.*` 或 `.tar.*`
@@ -104,10 +135,6 @@ cargo build -p dropin -p dropin-helper
 ### 安装 tar 压缩包
 
 Dropin 也可以安装应用压缩包，例如 `Zotero-10.0.10_linux-x86_64.tar.xz`。它会读取包内的桌面入口和图标，解压到 `~/.local/opt` 并创建启动器，不需要 root 权限。
-
-<p align="center">
-  <img src="assets/screenshot-archive.png" alt="使用 Dropin 安装 tar 压缩包" width="720">
-</p>
 
 ### 管理已安装软件
 
@@ -121,11 +148,13 @@ dropin
 
 支持来源：
 
-- 🟠 APT / dpkg
-- 🔵 Flatpak（系统级和用户级）
-- 🟣 Snap
-- 🟢 Dropin 安装的 AppImage
-- 🟤 Dropin 安装的压缩包
+| 来源 | 更新 | 卸载 | 说明 |
+| :--- | :---: | :---: | :--- |
+| 🟠 APT / dpkg | ✅ | ✅ | 依赖预览和受保护软件包 |
+| 🔵 Flatpak | ✅ | ✅ | 系统级和用户级 |
+| 🟣 Snap | ✅ | ✅ | 系统软件包 |
+| 🟢 AppImage | — | ✅ | 由 Dropin 安装在用户目录 |
+| 🟤 压缩包 | — | ✅ | 安装在 `~/.local/opt` |
 
 ### 升级软件
 
@@ -137,10 +166,6 @@ dropin
 
 - **保留设置** — 删除应用，保留配置文件和用户数据
 - **彻底清除** — 同时删除系统配置和可选的用户数据
-
-<p align="center">
-  <img src="assets/screenshot-uninstall.png" alt="Dropin 卸载对话框" width="620">
-</p>
 
 系统必需包、当前桌面核心组件和 Dropin 自身会标记为 **受保护**，不能从界面卸载。应用看起来正在运行时会提示先关闭，AppImage 文件在可能的情况下会移入桌面回收站。
 
@@ -158,39 +183,35 @@ dropin
 
 每一项都有单独的按钮和日志，由你决定清理什么。
 
-<p align="center">
-  <img src="assets/screenshot-cleanup.png" alt="Dropin 系统清理" width="720">
-</p>
-
 ### Dropin 自身更新
 
 打开管理界面时，Dropin 会检查 GitHub 上是否有新版本。如果有，会显示更新横幅，点击 **更新 Dropin** 即可。`.deb` 和 `.rpm` 安装会从 GitHub 下载对应安装包、校验 SHA-256、通过 polkit 安装，然后提示重启。AppImage 用户会跳转到发布页面。
 
-<p align="center">
-  <img src="assets/screenshot-self-update.png" alt="Dropin 发现新版本" width="720">
-</p>
-
 ## 🌍 语言
 
-界面语言跟随系统：
+应用会跟随系统语言，也可以用 `DROPIN_LANG=zh-CN|zh-TW|de|ko|en` 覆盖。
 
-- English
-- 简体中文
-- 繁體中文
-- Deutsch（德语）
-- 한국어（韩语）
-
-也可以用 `DROPIN_LANG=zh-CN|zh-TW|de|ko|en` 覆盖。
+| 语言 | 覆盖值 |
+| :--- | :--- |
+| 英语 | `en` |
+| 简体中文 | `zh-CN` |
+| 繁體中文 | `zh-TW` |
+| 德语 | `de` |
+| 韩语 | `ko` |
+| 跟随系统 | — |
 
 ## 📖 文档
 
-- 技术细节、构建、打包、调试和已知限制：[docs/TECHNICAL.md](docs/TECHNICAL.md)
-- 路线图：[docs/ROADMAP.md](docs/ROADMAP.md)
-- 更新日志：[CHANGELOG.md](CHANGELOG.md)
-- Release notes：[docs/RELEASE_NOTES_v0.2.2.md](docs/RELEASE_NOTES_v0.2.2.md)
-- 参与贡献：[CONTRIBUTING.md](CONTRIBUTING.md)
-- 安全策略：[SECURITY.md](SECURITY.md)
-- 第三方资源：[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)
+| 文档 | 内容 |
+| :--- | :--- |
+| [文档索引](docs/README.md) | 所有文档入口 |
+| [技术文档](docs/TECHNICAL.md) | 架构、安全、构建、打包和限制 |
+| [路线图](docs/ROADMAP.md) | 后续版本计划 |
+| [更新日志](CHANGELOG.md) | 版本历史 |
+| [发布说明](docs/RELEASE_NOTES_v0.2.2.md) | 最新版本说明 |
+| [参与贡献](CONTRIBUTING.md) | 开发流程 |
+| [安全策略](SECURITY.md) | 漏洞报告方式 |
+| [第三方声明](THIRD_PARTY_NOTICES.md) | 依赖许可证 |
 
 ## 🤝 参与贡献
 

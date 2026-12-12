@@ -4,7 +4,11 @@ Dropin runs a privileged helper through `pkexec`, so security reports are taken 
 
 ## Supported versions
 
-Security fixes are applied to the latest release and the `main` branch.
+| Version | Security fixes |
+| :--- | :---: |
+| `0.2.x` (latest) | ✅ |
+| `main` branch | ✅ |
+| `0.1.x` and older | ❌ |
 
 ## Reporting a vulnerability
 
@@ -20,14 +24,14 @@ If private reporting is unavailable, contact the maintainer through the GitHub p
 
 ## Scope
 
-Relevant areas include:
-
-- privilege escalation or helper argument injection
-- socket ownership or path validation
-- polkit policy matching
-- unsafe file deletion or symlink following
-- command injection through package names, desktop entries, or AppImage metadata
-- release artifact or checksum integrity
+| Area | Examples |
+| :--- | :--- |
+| Privilege boundary | helper argument injection, pkexec bypass |
+| Local IPC | socket ownership, path validation, event spoofing |
+| polkit | policy matching and action scope |
+| Filesystem | unsafe deletion, symlink following, path traversal |
+| Input handling | command injection through package names, desktop entries, or archive metadata |
+| Releases | artifact or checksum integrity |
 
 ## Good practices for users
 
@@ -35,3 +39,4 @@ Relevant areas include:
 - Verify `checksums.txt` before installing a downloaded package.
 - Keep `dropin-helper` up to date with the rest of Dropin.
 - Be careful when removing protected or system-essential packages; Dropin blocks the ones it knows about, but every system is different.
+- Only install archives, AppImages, or local packages from sources you trust.

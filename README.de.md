@@ -35,6 +35,10 @@
 
 Dropin ist ein kleiner Paketmanager mit nativem Desktop-Gefühl — besonders für Cutefish. Er installiert lokale Pakete, hält Software aktuell und deinstalliert Software aus den Quellen, die du bereits nutzt, ganz ohne Store.
 
+| 📦 Alles installieren | 🔄 Aktuell bleiben | 🧹 Sauber bleiben |
+| :--- | :--- | :--- |
+| `.deb`, `.rpm`, `.AppImage`, `.pkg.tar.*`, `.tar.*`; Flatpak- und Snap-Apps verwalten | APT-, Flatpak- und Snap-Updates – einzeln oder alle | Ungenutzte Abhängigkeiten, Paket-Cache, Flatpak-Runtimes und Stapel-Deinstallation |
+
 - 📦 **Lokale Pakete installieren** — `.deb`, `.rpm`, `.AppImage`, `.pkg.tar.*`, `.tar.*`
 - 🔄 **Software aktuell halten** — Aktualisierungen von APT, Flatpak und Snap prüfen und installieren
 - 🧹 **Überall deinstallieren** — APT/dpkg, Flatpak, Snap, AppImage
@@ -47,11 +51,30 @@ Dropin ist ein kleiner Paketmanager mit nativem Desktop-Gefühl — besonders f�
 - 🖥️ **Nativer Cutefish-Look** — folgt Hell-/Dunkelmodus und Akzentfarbe
 - 🌍 **Mehrsprachige Oberfläche** — Englisch, vereinfachtes/traditionelles Chinesisch, Deutsch, Koreanisch
 
-<p align="center">
-  <img src="assets/screenshot-manager.png" alt="Dropin-Verwaltung installierter Software" width="720">
-</p>
+## 📸 Screenshots
+
+<table>
+  <tr>
+    <td width="50%"><img src="assets/screenshot-manager.png" alt="Dropin installierte Software"><br><sub><b>Installierte Software</b></sub></td>
+    <td width="50%"><img src="assets/screenshot-archive.png" alt="Dropin Archiv-Installation"><br><sub><b>Archiv-Installation</b></sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="assets/screenshot-cleanup.png" alt="Dropin Systembereinigung"><br><sub><b>Systembereinigung</b></sub></td>
+    <td width="50%"><img src="assets/screenshot-uninstall.png" alt="Dropin Deinstallationsdialog"><br><sub><b>Sicheres Deinstallieren</b></sub></td>
+  </tr>
+  <tr>
+    <td colspan="2" align="center"><img src="assets/screenshot-self-update.png" alt="Dropin-Update verfügbar" width="680"><br><sub><b>Integrierte Dropin-Updates</b></sub></td>
+  </tr>
+</table>
 
 ## 🚀 Installation
+
+| Plattform | Download |
+| :--- | :--- |
+| Debian / Ubuntu / Cutefish | [dropin_0.2.2_amd64.deb](https://github.com/jiehua1995/dropin/releases/download/v0.2.2/dropin_0.2.2_amd64.deb) |
+| Fedora / openSUSE | [dropin-0.2.2-1.x86_64.rpm](https://github.com/jiehua1995/dropin/releases/download/v0.2.2/dropin-0.2.2-1.x86_64.rpm) |
+| Portabel | [Dropin-0.2.2-x86_64.AppImage](https://github.com/jiehua1995/dropin/releases/download/v0.2.2/Dropin-0.2.2-x86_64.AppImage) |
+| Downloads prüfen | [checksums.txt](https://github.com/jiehua1995/dropin/releases/download/v0.2.2/checksums.txt) |
 
 ### Debian / Ubuntu / Cutefish (`.deb`)
 
@@ -93,6 +116,14 @@ cargo build -p dropin -p dropin-helper
 
 ## 🧑‍💻 Verwendung
 
+| Format | Installation | Verwaltung | Hinweise |
+| :--- | :--- | :---: | :--- |
+| `.deb` | APT | ✅ | Abhängigkeitsvorschau, vollständiges Entfernen, geschützte Pakete |
+| `.rpm` | dnf / zypper / rpm | ✅ | Abhängigkeiten über den System-Paketmanager |
+| `.AppImage` | Benutzerinstallation | ✅ | Starter und Icon, keine Root-Rechte |
+| `.pkg.tar.*` | pacman | ✅ | Arch-Pakete |
+| `.tar.*` | Dropin | ✅ | App-Archive wie Zotero, keine Root-Rechte |
+
 ### Paket installieren
 
 - Doppelklicke eine `.deb`-, `.rpm`-, `.AppImage`-, `.pkg.tar.*`- oder `.tar.*`-Datei
@@ -104,10 +135,6 @@ Prüfe Abhängigkeiten und Konfigurationsoptionen und klicke dann auf **Installi
 ### tar-Archiv installieren
 
 Dropin installiert auch Anwendungsarchive wie `Zotero-10.0.10_linux-x86_64.tar.xz`. Es liest den enthaltenen Desktop-Eintrag und das Icon, entpackt nach `~/.local/opt` und erstellt einen Starter – ohne Root-Rechte.
-
-<p align="center">
-  <img src="assets/screenshot-archive.png" alt="tar-Archiv mit Dropin installieren" width="720">
-</p>
 
 ### Installierte Software verwalten
 
@@ -121,11 +148,13 @@ Standardmäßig listet Dropin mit Desktop-Einträgen. Aktiviere **Alle Pakete an
 
 Unterstützte Quellen:
 
-- 🟠 APT / dpkg
-- 🔵 Flatpak (systemweit und benutzerbezogen)
-- 🟣 Snap
-- 🟢 Von Dropin installierte AppImages
-- 🟤 Von Dropin installierte Archive
+| Quelle | Updates | Deinstallieren | Hinweise |
+| :--- | :---: | :---: | :--- |
+| 🟠 APT / dpkg | ✅ | ✅ | Abhängigkeitsvorschau und geschützte Pakete |
+| 🔵 Flatpak | ✅ | ✅ | System- und Benutzerinstallationen |
+| 🟣 Snap | ✅ | ✅ | Systempakete |
+| 🟢 AppImage | — | ✅ | von Dropin im Benutzerbereich installiert |
+| 🟤 Archiv | — | ✅ | installiert unter `~/.local/opt` |
 
 ### Software aktualisieren
 
@@ -137,10 +166,6 @@ Klicke rechts neben einer App auf **Deinstallieren**:
 
 - **Einstellungen behalten** — App entfernen, Konfiguration und Benutzerdaten behalten
 - **Vollständig entfernen** — zusätzlich Systemkonfiguration und optionale Benutzerdaten löschen
-
-<p align="center">
-  <img src="assets/screenshot-uninstall.png" alt="Dropin-Deinstallationsdialog" width="620">
-</p>
 
 Systemkritische Pakete, zentrale Desktop-Komponenten und Dropin selbst sind als **Geschützt** markiert und können nicht über die Oberfläche entfernt werden. Dropin warnt, wenn eine App zu laufen scheint, und verschiebt AppImage-Dateien nach Möglichkeit in den Papierkorb.
 
@@ -158,39 +183,35 @@ Aktiviere die Kontrollkästchen links neben mehreren Apps und wähle **Ausgewäh
 
 Jede Aktion hat eine eigene Schaltfläche und ein eigenes Protokoll.
 
-<p align="center">
-  <img src="assets/screenshot-cleanup.png" alt="Dropin-Systembereinigung" width="720">
-</p>
-
 ### Dropin aktualisieren
 
 Beim Öffnen der Verwaltung prüft Dropin, ob auf GitHub eine neuere Version verfügbar ist. Falls ja, zeigt ein Banner die Version und **Dropin aktualisieren** an. Die `.deb`- und `.rpm`-Builds laden das passende Paket von GitHub, prüfen die SHA-256-Prüfsumme, installieren es über polkit und bitten um einen Neustart. AppImage-Nutzer werden zur Release-Seite geführt.
 
-<p align="center">
-  <img src="assets/screenshot-self-update.png" alt="Dropin-Update verfügbar" width="720">
-</p>
-
 ## 🌍 Sprachen
 
-Die App folgt der Systemsprache:
+Die App folgt der Systemsprache. Mit `DROPIN_LANG=zh-CN|zh-TW|de|ko|en` lässt sie sich überschreiben.
 
-- English
-- 简体中文 (vereinfachtes Chinesisch)
-- 繁體中文 (traditionelles Chinesisch)
-- Deutsch
-- 한국어 (Koreanisch)
-
-Mit `DROPIN_LANG=zh-CN|zh-TW|de|ko|en` lässt sich die Sprache überschreiben.
+| Sprache | Wert |
+| :--- | :--- |
+| Englisch | `en` |
+| Vereinfachtes Chinesisch | `zh-CN` |
+| Traditionelles Chinesisch | `zh-TW` |
+| Deutsch | `de` |
+| Koreanisch | `ko` |
+| Systemsprache | — |
 
 ## 📖 Dokumentation
 
-- Technische Details, Build, Packaging, Debugging und Einschränkungen: [docs/TECHNICAL.md](docs/TECHNICAL.md)
-- Roadmap: [docs/ROADMAP.md](docs/ROADMAP.md)
-- Changelog: [CHANGELOG.md](CHANGELOG.md)
-- Release Notes: [docs/RELEASE_NOTES_v0.2.2.md](docs/RELEASE_NOTES_v0.2.2.md)
-- Mitwirken: [CONTRIBUTING.md](CONTRIBUTING.md)
-- Sicherheitsrichtlinie: [SECURITY.md](SECURITY.md)
-- Hinweise zu Drittanbieter-Ressourcen: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)
+| Dokument | Inhalt |
+| :--- | :--- |
+| [Dokumentationsindex](docs/README.md) | alle Anleitungen an einem Ort |
+| [Technische Details](docs/TECHNICAL.md) | Architektur, Sicherheit, Build, Packaging, Einschränkungen |
+| [Roadmap](docs/ROADMAP.md) | geplante Releases und Ideen |
+| [Changelog](CHANGELOG.md) | Versionshistorie |
+| [Versionshinweise](docs/RELEASE_NOTES_v0.2.2.md) | neueste Version |
+| [Mitwirken](CONTRIBUTING.md) | Entwicklungsablauf |
+| [Sicherheit](SECURITY.md) | Schwachstellen melden |
+| [Third-Party-Hinweise](THIRD_PARTY_NOTICES.md) | Lizenzen |
 
 ## 🤝 Mitwirken
 

@@ -2,11 +2,20 @@
 
 All notable changes to Dropin are documented here. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project follows [Semantic Versioning](https://semver.org/).
 
+## 📦 Releases
+
+| Version | Date | Highlights |
+| :--- | :--- | :--- |
+| [0.2.2](https://github.com/jiehua1995/dropin/releases/tag/v0.2.2) | 2026-12-12 | tar archives, **Archive** manager source, Zotero support |
+| [0.2.1](https://github.com/jiehua1995/dropin/releases/tag/v0.2.1) | 2026-12-12 | one **Dropin** launcher for installer and manager |
+| [0.2.0](https://github.com/jiehua1995/dropin/releases/tag/v0.2.0) | 2026-12-12 | self-update, updates tab, batch uninstall, cleanup |
+| [0.1.0](https://github.com/jiehua1995/dropin/releases/tag/v0.1.0) | 2026-12-12 | first public release |
+
 ## [Unreleased]
 
 ## [0.2.2] - 2026-12-12
 
-### Added
+### ✨ Added
 
 - Install application tar archives: `.tar.xz`, `.tar.gz`, `.tar.zst`, `.tar.bz2`, and `.tar`.
 - Archive installs extract to `~/.local/opt/<id>`, create a menu launcher, and require no root.
@@ -16,7 +25,7 @@ All notable changes to Dropin are documented here. The format is based on [Keep 
 
 ## [0.2.1] - 2026-12-12
 
-### Changed
+### 🔧 Changed
 
 - Dropin now ships a single **Dropin** launcher. Opening it without a package shows the manager; opening a package still starts the installer flow.
 - The window title and all in-app labels now use **Dropin** instead of **Dropin Apps**.
@@ -24,7 +33,7 @@ All notable changes to Dropin are documented here. The format is based on [Keep 
 
 ## [0.2.0] - 2026-12-12
 
-### Added
+### ✨ Added
 
 - **Self-update check**: Dropin detects newer GitHub releases and can download and install the matching `.deb` or `.rpm` package.
 - **Updates tab** for APT, Flatpak (system and user), and Snap.
@@ -44,7 +53,7 @@ All notable changes to Dropin are documented here. The format is based on [Keep 
 - Helper ownership check before `pkexec`.
 - Clear “helper is outdated” error instead of a generic helper-exit message.
 
-### Changed
+### 🔧 Changed
 
 - Update discovery and update flows are split into `crates/dropin-manage/src/updates.rs` and `app/src-tauri/src/updates.rs`.
 - Update UI is split into `app/ui/updates.js`.
@@ -52,14 +61,14 @@ All notable changes to Dropin are documented here. The format is based on [Keep 
 - Helper capabilities now include `cleanup`.
 - The manager list is rendered in chunks instead of creating every row at once.
 
-### Fixed
+### 🐛 Fixed
 
 - Old helper binaries are detected before removal or update.
 - Updates tab refreshes after installing or removing software.
 
 ## [0.1.0] - 2026-12-12
 
-### Added
+### ✨ Added
 
 - Install local `.deb`, `.rpm`, `.AppImage`, and `.pkg.tar.*` packages.
 - Lightweight installed-software manager for APT/dpkg, Flatpak, Snap, and AppImage.
