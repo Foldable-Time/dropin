@@ -35,13 +35,26 @@ struct Args {
 }
 
 fn main() {
+    if env::args().skip(1).any(|arg| arg == "--version") {
+        println!("dropin-helper {}", env!("CARGO_PKG_VERSION"));
+        return;
+    }
+    if env::args().skip(1).any(|arg| arg == "--capabilities") {
+        println!(
+            "dropin-helper {}; capabilities=install,remove,update; sources=apt,flatpak,snap",
+            env!("CARGO_PKG_VERSION")
+        );
+        return;
+    }
+
     let args = match parse_args() {
         Ok(args) => args,
         Err(message) => {
             eprintln!("dropin-helper: {message}");
             eprintln!(
                 "用法: dropin-helper --socket <路径> [--action install --kind <deb|rpm|arch> --deb <路径>] \
-                 [--action remove --source <apt|flatpak|snap> --target <名称> [--purge]]"
+                 [--action remove --source <apt|flatpak|snap> --target <名称> [--purge]] \
+                 [--action update --source <apt|flatpak|snap> --target <名称|all>]"
             );
             std::process::exit(2);
         }
@@ -88,14 +101,14 @@ fn parse_args() -> Result<Args, String> {
         }
     }
 
-    if action != "install" && action != "remove" {
+    if !matches!(action.as_str(), "install" | "remove" | "update") {
         return Err(format!("未知操作: {action}"));
     }
     if action == "install" && deb.is_none() {
         return Err("安装操作缺少 --deb".into());
     }
-    if action == "remove" && (source.is_empty() || target.is_empty()) {
-        return Err("卸载操作缺少 --source 或 --target".into());
+    if matches!(action.as_str(), "remove" | "update") && (source.is_empty() || target.is_empty()) {
+        return Err("该操作缺少 --source 或 --target".into());
     }
 
     Ok(Args {
@@ -120,8 +133,11 @@ fn run(args: Args) -> Result<(), String> {
         let package = args.deb.as_deref().ok_or("缺少 --deb")?;
         validate_package(package, &args.kind)?;
         Some(package.to_string())
-    } else {
+    } else if args.action == "remove" {
         validate_remove_target(&args)?;
+        None
+    } else {
+        validate_update_target(&args)?;
         None
     };
 
@@ -138,6 +154,14 @@ fn run(args: Args) -> Result<(), String> {
             "flatpak" => run_flatpak(&stream, &args),
             "snap" => run_snap(&stream, &args),
             other => Err(format!("不支持卸载来源: {other}")),
+        }
+    } else if args.action == "update" {
+        send(&stream, json!({"event": "phase", "phase": "update"}));
+        match args.source.as_str() {
+            "apt" => run_apt(&stream, &args, AptMode::Update),
+            "flatpak" => run_flatpak_update(&stream, &args),
+            "snap" => run_snap_update(&stream, &args),
+            other => Err(format!("不支持升级来源: {other}")),
         }
     } else {
         send(&stream, json!({"event": "phase", "phase": "install"}));
@@ -166,6 +190,7 @@ fn run(args: Args) -> Result<(), String> {
 enum AptMode {
     Install,
     Remove,
+    Update,
 }
 
 fn run_apt(stream: &Arc<Mutex<UnixStream>>, args: &Args, mode: AptMode) -> Result<(), String> {
@@ -195,6 +220,13 @@ fn run_apt(stream: &Arc<Mutex<UnixStream>>, args: &Args, mode: AptMode) -> Resul
             command.arg(if args.purge { "purge" } else { "remove" });
             command.arg("-y");
         }
+        AptMode::Update => {
+            if package == "all" {
+                command.arg("upgrade").arg("-y");
+            } else {
+                command.arg("install").arg("--only-upgrade").arg("-y");
+            }
+        }
     }
     command
         .arg("-o")
@@ -208,8 +240,11 @@ fn run_apt(stream: &Arc<Mutex<UnixStream>>, args: &Args, mode: AptMode) -> Resul
         .arg("-o")
         .arg("APT::Color=0")
         .arg("-o")
-        .arg("APT::Status-Fd=3")
-        .arg(package)
+        .arg("APT::Status-Fd=3");
+    if !(mode == AptMode::Update && package == "all") {
+        command.arg(package);
+    }
+    command
         .env_clear()
         .env(
             "PATH",
@@ -293,7 +328,8 @@ fn run_apt(stream: &Arc<Mutex<UnixStream>>, args: &Args, mode: AptMode) -> Resul
             run_autoremove(stream, args.purge);
         }
         refresh_caches();
-        let reboot = mode == AptMode::Install && Path::new("/var/run/reboot-required").exists();
+        let reboot = matches!(mode, AptMode::Install | AptMode::Update)
+            && Path::new("/var/run/reboot-required").exists();
         send(
             stream,
             json!({
@@ -482,6 +518,35 @@ fn run_snap(stream: &Arc<Mutex<UnixStream>>, args: &Args) -> Result<(), String> 
     }
     command.arg(&args.target);
     run_simple(stream, command, "snap", &[])
+}
+
+fn run_flatpak_update(stream: &Arc<Mutex<UnixStream>>, args: &Args) -> Result<(), String> {
+    if args.scope != "system" {
+        return Err("助手只处理系统级 Flatpak；用户级由界面进程直接升级".into());
+    }
+    let mut command = Command::new("flatpak");
+    command.args(["update", "--system", "--noninteractive", "--assumeyes"]);
+    if args.target != "all" {
+        command.arg(&args.target);
+    }
+    run_simple(
+        stream,
+        command,
+        "flatpak update",
+        &[
+            ("HOME", "/root"),
+            ("XDG_DATA_DIRS", "/usr/local/share:/usr/share"),
+        ],
+    )
+}
+
+fn run_snap_update(stream: &Arc<Mutex<UnixStream>>, args: &Args) -> Result<(), String> {
+    let mut command = Command::new("snap");
+    command.arg("refresh");
+    if args.target != "all" {
+        command.arg(&args.target);
+    }
+    run_simple(stream, command, "snap refresh", &[])
 }
 
 fn run_simple(
@@ -788,6 +853,83 @@ fn validate_socket(socket: &str) -> Result<(), String> {
         }
     }
 
+    Ok(())
+}
+
+fn validate_update_target(args: &Args) -> Result<(), String> {
+    let target = args.target.as_str();
+    if target.is_empty()
+        || target.len() > 255
+        || target.starts_with('-')
+        || target
+            .chars()
+            .any(|ch| ch.is_control() || ch.is_whitespace() || ch == '/')
+    {
+        return Err("非法的升级目标".into());
+    }
+    if target == "all" {
+        if args.source == "flatpak" && args.scope != "system" {
+            return Err("助手只处理系统级 Flatpak".into());
+        }
+        return match args.source.as_str() {
+            "apt" | "flatpak" | "snap" => Ok(()),
+            other => Err(format!("不支持的升级来源: {other}")),
+        };
+    }
+
+    match args.source.as_str() {
+        "apt" => {
+            if !target.chars().all(|ch| {
+                ch.is_ascii_alphanumeric() || matches!(ch, '+' | '-' | '.' | ':' | '~' | '_')
+            }) {
+                return Err("非法的 APT 包名".into());
+            }
+            let output = Command::new("dpkg-query")
+                .args(["-W", "-f=${Status}", target])
+                .env("LC_ALL", "C")
+                .output()
+                .map_err(|error| format!("无法运行 dpkg-query: {error}"))?;
+            let status = String::from_utf8_lossy(&output.stdout);
+            if !output.status.success() || !status.trim().ends_with(" installed") {
+                return Err("这个 APT 包没有安装".into());
+            }
+        }
+        "flatpak" => {
+            if args.scope != "system" {
+                return Err("助手只处理系统级 Flatpak".into());
+            }
+            if !target
+                .chars()
+                .all(|ch| ch.is_ascii_alphanumeric() || matches!(ch, '.' | '_' | '-'))
+            {
+                return Err("非法的 Flatpak 应用 ID".into());
+            }
+            let output = Command::new("flatpak")
+                .args(["info", "--system", target])
+                .env("LC_ALL", "C")
+                .output()
+                .map_err(|error| format!("无法运行 flatpak: {error}"))?;
+            if !output.status.success() {
+                return Err("这个 Flatpak 应用没有安装".into());
+            }
+        }
+        "snap" => {
+            if !target.chars().all(|ch| {
+                ch.is_ascii_lowercase() || ch.is_ascii_digit() || matches!(ch, '-' | '_' | '.')
+            }) {
+                return Err("非法的 Snap 名称".into());
+            }
+            let output = Command::new("snap")
+                .args(["list", target])
+                .env("LC_ALL", "C")
+                .output()
+                .map_err(|error| format!("无法运行 snap: {error}"))?;
+            if !output.status.success() {
+                return Err("这个 Snap 没有安装".into());
+            }
+        }
+        other => return Err(format!("不支持的升级来源: {other}")),
+    }
     Ok(())
 }
 

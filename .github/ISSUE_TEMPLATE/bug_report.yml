@@ -1,0 +1,67 @@
+name: Bug report
+description: Report a problem with Dropin
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report a problem. Please include enough detail to reproduce it.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: Describe the bug and what you expected instead.
+      placeholder: Dropin crashed when...
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open Dropin
+        2. Click ...
+        3. See error
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Dropin version
+      description: Release version, commit, or "built from source".
+      placeholder: 0.1.0
+    validations:
+      required: true
+  - type: input
+    id: system
+    attributes:
+      label: System
+      description: Distribution, version, desktop environment, and architecture.
+      placeholder: Cutefish 1.0 / Debian 13 / x86_64
+    validations:
+      required: true
+  - type: dropdown
+    id: source
+    attributes:
+      label: Install source
+      options:
+        - .deb
+        - .rpm
+        - AppImage
+        - Built from source
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: Paste relevant log output. Dropin UI logs use the `[ui]` prefix on stderr.
+      render: shell
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checklist
+      options:
+        - label: I searched existing issues for a duplicate.
+          required: true

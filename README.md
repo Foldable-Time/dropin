@@ -33,9 +33,10 @@
 
 ## ✨ Why Dropin?
 
-Dropin is a small, native-feeling package manager for Linux desktops — especially Cutefish. It installs local packages and uninstalls software from the channels you already use, without a store.
+Dropin is a small, native-feeling package manager for Linux desktops — especially Cutefish. It installs local packages, keeps software updated, and uninstalls from the channels you already use, without a store.
 
 - 📦 **Install local packages** — `.deb`, `.rpm`, `.AppImage`, `.pkg.tar.*`
+- 🔄 **Keep software fresh** — review and install updates from APT, Flatpak, and Snap
 - 🧹 **Uninstall from anywhere** — APT/dpkg, Flatpak, Snap, AppImage
 - 🛡️ **Safe by default** — protected system packages and dependency previews
 - 🧼 **Keep settings or purge** — choose what happens to config and user data
@@ -114,6 +115,10 @@ Supported sources:
 - 🟣 Snap
 - 🟢 AppImage installed by Dropin
 
+### Update software
+
+Open the **Updates** tab to see available APT, Flatpak, and Snap updates. Update a single app, or use **Update all** to process every available update.
+
 ### Uninstall
 
 Click **Uninstall** on the right side of an app:
@@ -142,7 +147,11 @@ You can override it with `DROPIN_LANG=zh-CN|zh-TW|de|ko|en`.
 ## 📖 Documentation
 
 - Technical details, build, packaging, debugging, and limitations: [docs/TECHNICAL.md](docs/TECHNICAL.md)
+- Roadmap: [docs/ROADMAP.md](docs/ROADMAP.md)
+- Changelog: [CHANGELOG.md](CHANGELOG.md)
 - Release notes: [docs/RELEASE_NOTES_v0.1.0.md](docs/RELEASE_NOTES_v0.1.0.md)
+- Contributing: [CONTRIBUTING.md](CONTRIBUTING.md)
+- Security policy: [SECURITY.md](SECURITY.md)
 - Third-party notices: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)
 
 ## 🤝 Contributing

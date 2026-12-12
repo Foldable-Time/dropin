@@ -6,11 +6,13 @@ This document is for development and maintenance. It covers the internal structu
 
 ```text
 crates/dropin-core      format detection + metadata extraction (pure Rust, no UI, no root)
-crates/dropin-manage    installed-software discovery, removal preview, icons, user-data cleanup
+crates/dropin-manage    installed-software/update discovery, removal preview, icons, user-data cleanup
 crates/dropin-helper    the only process that runs as root
 crates/dropin-cli       dropinctl, a command-line debugging tool
 app/src-tauri           Tauri shell: commands, privilege escalation, events, theme, AppImage/launcher
+app/src-tauri/src/updates.rs  update orchestration and event forwarding
 app/ui                  frontend (plain HTML/CSS/JS, no Node required)
+app/ui/updates.js       update screen and update progress dialog
 data/                   desktop entries, MIME, polkit policy
 packaging/              deb / rpm / AppImage packaging scripts
 docs/                   technical documentation and release notes
@@ -121,11 +123,37 @@ Removal semantics:
 - Before removal, paths must be absolute, under `$HOME`, and must not contain `..`.
 - APT user directories are inferred from package name, desktop ID, and Exec filename. Custom paths may remain.
 
+### 3.7 Updates
+
+Update discovery is implemented in `crates/dropin-manage/src/updates.rs`:
+
+- **APT**: `apt-get upgrade -s` is parsed with the same simulation parser as installation. Only `Upgrade` actions are kept; `from` and `to` become the current and new versions.
+- **Flatpak**: `flatpak remote-ls --updates --app` is queried separately for the system and user installations. The installed version comes from `flatpak list --app`; the download size comes from the remote listing.
+- **Snap**: `snap refresh --list` is parsed and matched against `snap list` for the current version.
+
+Update execution is grouped by source and scope:
+
+- APT updates run through the helper: `apt-get install --only-upgrade -y <pkg>` for one package, or `apt-get upgrade -y` for all.
+- System Flatpak updates run through the helper: `flatpak update --system --noninteractive --assumeyes [appid]`.
+- User Flatpak updates run in the user process: `flatpak update --user --noninteractive --assumeyes [appid]`.
+- Snap updates run through the helper: `snap refresh [name]`.
+
+The frontend listens to `update://event`: `started`, `group`, `indeterminate`, `progress`, `log`, `done`, and `error`. After a successful update, Dropin refreshes the update list and marks the installed-software list as stale.
+
+### 3.8 Details, sorting, and large lists
+
+- Clicking a manager row opens a details dialog with source, package, version, size, scope, section, summary, desktop file, command, binary path, and user-data paths.
+- The manager supports sorting by name, size, or source.
+- The installed-software list renders in chunks of 80 rows and appends more as the user scrolls, instead of creating thousands of DOM nodes at once.
+- `Ctrl+F` or `/` focuses the manager search field; `Escape` closes open dialogs.
+
 ## 4. Security
 
 - **polkit**: `pkexec` matches a custom action via `org.freedesktop.policykit.exec.path`, so the authentication dialog shows Dropin's description and icon.
 - **Socket**: the helper only accepts a socket under the caller's `XDG_RUNTIME_DIR`, owned by the caller.
 - **Argument validation**: the helper validates APT package names, Flatpak app IDs, and Snap names against a character whitelist and verifies the target is installed.
+- **Helper ownership**: before calling `pkexec`, Dropin requires the system helper to be owned by root and not group/other-writable. A `DROPIN_HELPER` override is available for development.
+- **Helper version handshake**: the helper exposes `--version` and `--capabilities`; removal and update flows verify that the installed helper supports the required action and show a clear “helper is outdated” error instead of a generic exit failure.
 - **Signatures**:
   - rpm: `rpm --checksig` is called; missing public keys or failed checks produce a warning.
   - deb: `debsig-verify` is called when available; failures produce a warning (local Debian packages usually are not signed).
@@ -197,6 +225,7 @@ cargo run -p dropin-cli -- inspect foo.deb
 cargo run -p dropin-cli -- simulate foo.deb
 cargo run -p dropin-cli -- list          # apps only
 cargo run -p dropin-cli -- list --all    # all packages
+cargo run -p dropin-cli -- updates       # available updates
 cargo run -p dropin-cli -- preview apt:chromium --purge
 ```
 
@@ -262,6 +291,8 @@ Package contents:
 - `DROPIN_MANAGE_DEMO=<id>`: open the software manager and the uninstall dialog for the given app.
 - `DROPIN_MANAGE_DEMO_PURGE=1`: show "Purge everything" mode with the previous flag.
 - `DROPIN_MANAGE_DEMO_REMOVE=1`: run the removal automatically (AppImage only, for end-to-end tests).
+- `DROPIN_MANAGE_UPDATES=1`: open the Updates tab after startup.
+- `DROPIN_MANAGE_DETAILS=<id>`: open the details dialog for the given app.
 - `DROPIN_MANAGE_ALL=1`: show all packages by default in the manager.
 - `DROPIN_FORCE_NATIVE=1`: force native window decorations.
 - `DROPIN_HELPER=/path/to/dropin-helper`: override the helper path.
@@ -270,9 +301,10 @@ Package contents:
 ## 11. Known Limitations / Next Steps
 
 - The RPM / Arch install backends are implemented but have not been tested on real Fedora / Arch systems.
-- Snap uninstall is implemented but has not been tested on a machine with snapd installed.
+- Snap install, update, and uninstall code is implemented but has not been tested on a machine with snapd installed.
+- APT/Flatpak update discovery is implemented; a Fedora/Flatpak-only real-world update test is still pending.
 - conffile handling is currently a global policy choice, not a per-file conflict dialog.
-- No upgrade, history, or batch-removal support yet.
+- No update history or batch-removal support yet.
 - An AppImage custom launcher may point to the original source file if the package is not installed.
 - "Purge everything" for APT only removes detected common user directories; custom paths may remain.
 - The portable AppImage includes only Dropin itself. System-level operations need the helper and polkit policy installed by the deb/rpm package.

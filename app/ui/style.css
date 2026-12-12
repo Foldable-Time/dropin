@@ -1775,3 +1775,167 @@ details.list[open] summary::before {
   margin-left: auto;
   margin-right: auto;
 }
+
+/* ---------------- 更新 / 详情 ---------------- */
+
+.tab-badge {
+  display: inline-grid;
+  place-items: center;
+  min-width: 17px;
+  height: 17px;
+  margin-left: 5px;
+  padding: 0 5px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 700;
+  color: #fff;
+  background: var(--accent);
+}
+
+.sort {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--faint);
+}
+
+.sort select {
+  height: 30px;
+  padding: 0 8px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--panel);
+  color: var(--dim);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.sort select:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+.btn.small {
+  height: 34px;
+  padding: 0 14px;
+  border-radius: 10px;
+  font-size: 12.5px;
+}
+
+.update-all {
+  height: 36px;
+  padding: 0 16px;
+  border-radius: 11px;
+  font-size: 12.5px;
+}
+
+.app-row {
+  cursor: pointer;
+}
+
+.update-version {
+  margin-top: 3px;
+  font-size: 12px;
+  color: var(--dim);
+}
+
+.update-from {
+  color: var(--faint);
+}
+
+.update-arrow {
+  padding: 0 5px;
+  color: var(--faint);
+}
+
+.update-to {
+  color: var(--ok);
+  font-weight: 650;
+}
+
+.update-orb {
+  width: 48px;
+  height: 48px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent) 28%, transparent);
+}
+
+.update-orb span {
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+}
+
+.update-orb svg {
+  width: 24px;
+  height: 24px;
+  fill: currentColor;
+  animation: spin 1s linear infinite;
+}
+
+.update-card,
+.details-card {
+  width: min(560px, calc(100vw - 40px));
+  max-height: calc(100vh - 40px);
+  overflow-y: auto;
+}
+
+.update-card .bar {
+  margin-top: 0;
+}
+
+.details-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.details-row {
+  display: flex;
+  gap: 14px;
+  padding: 9px 12px;
+  font-size: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.details-row:first-child {
+  border-top: 0;
+}
+
+.details-label {
+  flex: 0 0 105px;
+  color: var(--faint);
+}
+
+.details-value {
+  flex: 1;
+  min-width: 0;
+  color: var(--dim);
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+
+.details-value.mono {
+  font-family: "JetBrains Mono", "Fira Code", monospace;
+  font-size: 11px;
+}
+
+.details-value .path-list {
+  margin: 0;
+  padding-left: 16px;
+}
+
+.update-row {
+  cursor: default;
+}

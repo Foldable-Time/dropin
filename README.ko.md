@@ -33,9 +33,10 @@
 
 ## ✨ 왜 Dropin인가요?
 
-Dropin은 특히 Cutefish에 잘 어울리는 작고 네이티브한 느낌의 Linux 패키지 관리자입니다. 스토어 없이도 로컬 패키지를 설치하고, 이미 사용 중인 여러 채널의 소프트웨어를 제거할 수 있습니다.
+Dropin은 특히 Cutefish에 잘 어울리는 작고 네이티브한 느낌의 Linux 패키지 관리자입니다. 스토어 없이도 로컬 패키지를 설치하고, 소프트웨어를 최신 상태로 유지하며, 이미 사용 중인 여러 채널의 소프트웨어를 제거할 수 있습니다.
 
 - 📦 **로컬 패키지 설치** — `.deb`, `.rpm`, `.AppImage`, `.pkg.tar.*`
+- 🔄 **소프트웨어 최신 유지** — APT, Flatpak, Snap 업데이트 확인 및 설치
 - 🧹 **한곳에서 제거** — APT/dpkg, Flatpak, Snap, AppImage
 - 🛡️ **기본 안전성** — 시스템 필수 패키지 보호 및 의존성 미리보기
 - 🧼 **설정 유지 또는 완전히 제거** — 설정과 사용자 데이터를 직접 선택
@@ -114,6 +115,10 @@ dropin --manage
 - 🟣 Snap
 - 🟢 Dropin이 설치한 AppImage
 
+### 소프트웨어 업데이트
+
+**업데이트** 탭에서 APT, Flatpak, Snap의 사용 가능한 업데이트를 확인하세요. 개별 앱을 업데이트하거나 **모두 업데이트**를 사용할 수 있습니다.
+
 ### 제거
 
 앱 오른쪽의 **제거**를 클릭하세요:
@@ -142,7 +147,11 @@ dropin --manage
 ## 📖 문서
 
 - 기술 세부 사항, 빌드, 패키징, 디버깅 및 제한 사항: [docs/TECHNICAL.md](docs/TECHNICAL.md)
+- 로드맵: [docs/ROADMAP.md](docs/ROADMAP.md)
+- 변경 로그: [CHANGELOG.md](CHANGELOG.md)
 - 릴리스 노트: [docs/RELEASE_NOTES_v0.1.0.md](docs/RELEASE_NOTES_v0.1.0.md)
+- 기여: [CONTRIBUTING.md](CONTRIBUTING.md)
+- 보안 정책: [SECURITY.md](SECURITY.md)
 - 타사 리소스: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)
 
 ## 🤝 기여

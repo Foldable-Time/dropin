@@ -24,6 +24,12 @@ fn main() {
         return;
     }
 
+    if command == "updates" {
+        let updates = dropin_manage::list_updates();
+        println!("{}", serde_json::to_string_pretty(&updates).unwrap());
+        return;
+    }
+
     if command == "preview" {
         let Some(id) = args.next() else {
             usage();
@@ -124,7 +130,7 @@ fn main() {
 
 fn usage() -> ! {
     eprintln!(
-        "用法:\n  dropinctl inspect <a.deb>\n  dropinctl simulate <a.deb>\n  dropinctl list [--all]\n  dropinctl preview <app-id> [--purge]\n  dropinctl remove-appimage <app-id> [--purge]"
+        "用法:\n  dropinctl inspect <a.deb>\n  dropinctl simulate <a.deb>\n  dropinctl list [--all]\n  dropinctl updates\n  dropinctl preview <app-id> [--purge]\n  dropinctl remove-appimage <app-id> [--purge]"
     );
     std::process::exit(2);
 }

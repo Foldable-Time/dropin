@@ -33,9 +33,10 @@
 
 ## ✨ 為什麼選擇 Dropin？
 
-Dropin 是一個小巧、貼近原生桌面體驗的 Linux 軟體包管理器，特別適合 Cutefish。它不需要軟體商店，就能安裝本地軟體包，並解除安裝你已經在用的各種來源的軟體。
+Dropin 是一個小巧、貼近原生桌面體驗的 Linux 軟體包管理器，特別適合 Cutefish。它不需要軟體商店，就能安裝本地軟體包、保持軟體更新，並解除安裝你已經在用的各種來源的軟體。
 
 - 📦 **安裝本地軟體包** — `.deb`、`.rpm`、`.AppImage`、`.pkg.tar.*`
+- 🔄 **保持軟體最新** — 查看並安裝 APT、Flatpak、Snap 的更新
 - 🧹 **統一解除安裝** — APT/dpkg、Flatpak、Snap、AppImage
 - 🛡️ **預設安全** — 保護系統必需套件，解除安裝前預覽相依性變化
 - 🧼 **保留設定或徹底清除** — 設定和使用者資料由你決定
@@ -114,6 +115,10 @@ dropin --manage
 - 🟣 Snap
 - 🟢 Dropin 安裝的 AppImage
 
+### 升級軟體
+
+開啟 **更新** 頁籤，查看 APT、Flatpak、Snap 的可用更新。可以單獨升級某個應用程式，也可以點 **全部升級** 一次處理所有更新。
+
 ### 解除安裝軟體
 
 點擊應用程式右側的 **解除安裝**：
@@ -142,7 +147,11 @@ dropin --manage
 ## 📖 文件
 
 - 技術細節、建置、打包、除錯和已知限制：[docs/TECHNICAL.md](docs/TECHNICAL.md)
+- 路線圖：[docs/ROADMAP.md](docs/ROADMAP.md)
+- 更新日誌：[CHANGELOG.md](CHANGELOG.md)
 - Release notes：[docs/RELEASE_NOTES_v0.1.0.md](docs/RELEASE_NOTES_v0.1.0.md)
+- 參與貢獻：[CONTRIBUTING.md](CONTRIBUTING.md)
+- 安全策略：[SECURITY.md](SECURITY.md)
 - 第三方資源：[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)
 
 ## 🤝 參與貢獻

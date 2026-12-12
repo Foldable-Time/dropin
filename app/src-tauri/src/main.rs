@@ -9,10 +9,11 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod theme;
+mod updates;
 
 use std::collections::{HashMap, VecDeque};
 use std::io::{BufRead, BufReader, Write};
-use std::os::unix::fs::PermissionsExt;
+use std::os::unix::fs::{MetadataExt, PermissionsExt};
 use std::os::unix::net::{UnixListener, UnixStream};
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
@@ -29,21 +30,23 @@ use serde_json::json;
 
 use dropin_manage::{InstalledApp, RemovalPreview, Source};
 
-fn ierr(key: &str) -> String {
+pub(crate) fn ierr(key: &str) -> String {
     format!("i18n:{key}")
 }
 
-fn ierr_detail(key: &str, detail: impl std::fmt::Display) -> String {
+pub(crate) fn ierr_detail(key: &str, detail: impl std::fmt::Display) -> String {
     format!("i18n:{key}|{detail}")
 }
 
-struct AppState {
-    initial: Mutex<Option<String>>,
-    session: Mutex<Option<UnixStream>>,
-    manage_mode: bool,
-    apps: Mutex<HashMap<String, InstalledApp>>,
-    remove_session: Mutex<Option<UnixStream>>,
-    removing: AtomicBool,
+pub(crate) struct AppState {
+    pub(crate) initial: Mutex<Option<String>>,
+    pub(crate) session: Mutex<Option<UnixStream>>,
+    pub(crate) manage_mode: bool,
+    pub(crate) apps: Mutex<HashMap<String, InstalledApp>>,
+    pub(crate) updates: Mutex<HashMap<String, dropin_manage::UpdateEntry>>,
+    pub(crate) remove_session: Mutex<Option<UnixStream>>,
+    pub(crate) removing: AtomicBool,
+    pub(crate) updating: AtomicBool,
 }
 
 #[derive(Serialize)]
@@ -84,6 +87,9 @@ fn install_package(
         let state = app.state::<AppState>();
         if state.removing.load(Ordering::SeqCst) {
             return Err(ierr("error.busyRemoval"));
+        }
+        if state.updating.load(Ordering::SeqCst) {
+            return Err(ierr("error.busyUpdate"));
         }
         let session = state.session.lock().map_err(|_| ierr("error.stateLock"))?;
         if session.is_some() {
@@ -219,6 +225,8 @@ fn dev_flags() -> serde_json::Value {
         "manageDemo": std::env::var("DROPIN_MANAGE_DEMO").ok(),
         "manageDemoPurge": std::env::var("DROPIN_MANAGE_DEMO_PURGE").is_ok(),
         "manageDemoRemove": std::env::var("DROPIN_MANAGE_DEMO_REMOVE").is_ok(),
+        "manageUpdates": std::env::var("DROPIN_MANAGE_UPDATES").is_ok(),
+        "manageDetails": std::env::var("DROPIN_MANAGE_DETAILS").ok(),
         "manageAll": std::env::var("DROPIN_MANAGE_ALL").is_ok(),
     })
 }
@@ -301,6 +309,9 @@ fn remove_app(
     autoremove: bool,
 ) -> Result<(), String> {
     let state = app.state::<AppState>();
+    if state.updating.load(Ordering::SeqCst) {
+        return Err(ierr("error.busyUpdate"));
+    }
     if state.removing.swap(true, Ordering::SeqCst) {
         return Err(ierr("error.busyRemoval"));
     }
@@ -1048,6 +1059,7 @@ fn run_root_removal(
     autoremove: bool,
 ) -> Result<(), String> {
     let helper = find_helper()?;
+    ensure_helper_capability(&helper, "remove")?;
     let socket = socket_path("remove")?;
     let _ = std::fs::remove_file(&socket);
     let listener = UnixListener::bind(&socket).map_err(|e| ierr_detail("error.socketCreate", e))?;
@@ -1201,7 +1213,7 @@ fn run_root_removal(
     Ok(())
 }
 
-fn tail_message(tail: &Mutex<VecDeque<String>>, code: Option<i32>) -> String {
+pub(crate) fn tail_message(tail: &Mutex<VecDeque<String>>, code: Option<i32>) -> String {
     let tail = tail.lock().unwrap();
     tail.iter()
         .rev()
@@ -1350,7 +1362,7 @@ fn sanitize_desktop_value(value: &str) -> String {
     value.replace(['\n', '\r'], " ").trim().to_string()
 }
 
-fn pkexec_message(tail: &Mutex<VecDeque<String>>, code: Option<i32>) -> String {
+pub(crate) fn pkexec_message(tail: &Mutex<VecDeque<String>>, code: Option<i32>) -> String {
     let tail = tail.lock().unwrap();
     tail.iter()
         .rev()
@@ -1422,7 +1434,7 @@ fn command_line(program: &str, args: &[&str]) -> Option<String> {
     }
 }
 
-fn find_helper() -> Result<String, String> {
+pub(crate) fn find_helper() -> Result<String, String> {
     if let Ok(path) = std::env::var("DROPIN_HELPER") {
         if Path::new(&path).is_file() {
             return Ok(path);
@@ -1434,14 +1446,17 @@ fn find_helper() -> Result<String, String> {
         "/usr/lib/dropin/dropin-helper",
     ] {
         if Path::new(path).is_file() {
-            return Ok(path.to_string());
+            if safe_helper(path) {
+                return Ok(path.to_string());
+            }
+            eprintln!("dropin: {path} 不是 root 所有或权限不安全，已忽略");
         }
     }
 
     if let Ok(exe) = std::env::current_exe() {
         if let Some(dir) = exe.parent() {
             for candidate in [dir.join("dropin-helper"), dir.join("../dropin-helper")] {
-                if candidate.is_file() {
+                if candidate.is_file() && safe_helper(&candidate.to_string_lossy()) {
                     return candidate
                         .canonicalize()
                         .map(|path| path.to_string_lossy().into_owned())
@@ -1454,7 +1469,36 @@ fn find_helper() -> Result<String, String> {
     Err(ierr("error.helperNotFound"))
 }
 
-fn socket_path(kind: &str) -> Result<String, String> {
+/// pkexec 自己也会拒绝不安全的 helper；这里提前检查，给出更清楚的错误。
+fn safe_helper(path: &str) -> bool {
+    let Ok(meta) = std::fs::metadata(path) else {
+        return false;
+    };
+    meta.is_file() && meta.uid() == 0 && (meta.mode() & 0o022) == 0
+}
+
+pub(crate) fn ensure_helper_capability(helper: &str, capability: &str) -> Result<(), String> {
+    let output = Command::new(helper).arg("--capabilities").output();
+    let Ok(output) = output else {
+        return Err(ierr("error.helperOutdated"));
+    };
+    if !output.status.success() {
+        return Err(ierr("error.helperOutdated"));
+    }
+    let text = String::from_utf8_lossy(&output.stdout);
+    let caps = text
+        .split("capabilities=")
+        .nth(1)
+        .and_then(|value| value.split(';').next())
+        .unwrap_or("");
+    if caps.split(',').any(|value| value.trim() == capability) {
+        Ok(())
+    } else {
+        Err(ierr("error.helperOutdated"))
+    }
+}
+
+pub(crate) fn socket_path(kind: &str) -> Result<String, String> {
     let base = std::env::var("XDG_RUNTIME_DIR").map_err(|_| ierr("error.xdgRuntime"))?;
     let dir = PathBuf::from(base).join("dropin");
     std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
@@ -1557,8 +1601,10 @@ fn main() {
             session: Mutex::new(None),
             manage_mode,
             apps: Mutex::new(HashMap::new()),
+            updates: Mutex::new(HashMap::new()),
             remove_session: Mutex::new(None),
             removing: AtomicBool::new(false),
+            updating: AtomicBool::new(false),
         })
         .manage(theme::ThemeState(Mutex::new(theme::read())))
         .setup(move |app| {
@@ -1605,6 +1651,9 @@ fn main() {
             find_launcher,
             get_manage_mode,
             list_installed,
+            updates::list_updates,
+            updates::update_app,
+            updates::update_all,
             preview_removal,
             remove_app,
             cancel_removal

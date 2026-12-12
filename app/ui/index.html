@@ -35,6 +35,10 @@
 
     <nav id="mode-nav" class="mode-nav hidden">
       <button id="tab-installed" class="mode-tab" data-i18n="nav.installed">Installed</button>
+      <button id="tab-updates" class="mode-tab">
+        <span data-i18n="nav.updates">Updates</span>
+        <span id="updates-badge" class="tab-badge hidden"></span>
+      </button>
       <button id="tab-install" class="mode-tab" data-i18n="nav.install">Install</button>
     </nav>
 
@@ -63,6 +67,14 @@
         <button class="chip" data-source="snap">Snap</button>
         <button class="chip" data-source="appimage">AppImage</button>
         <span class="grow"></span>
+        <label class="sort">
+          <span data-i18n="manage.sort">Sort</span>
+          <select id="manage-sort">
+            <option value="name" data-i18n="manage.sortName">Name</option>
+            <option value="size" data-i18n="manage.sortSize">Size</option>
+            <option value="source" data-i18n="manage.sortSource">Source</option>
+          </select>
+        </label>
         <label class="check small">
           <input id="manage-all-packages" type="checkbox" />
           <span data-i18n="manage.allPackages">Show all packages</span>
@@ -88,6 +100,43 @@
         <span class="grow"></span>
         <span class="fine" data-i18n="manage.footHint">
           Select the button on the right to uninstall an app
+        </span>
+      </footer>
+    </section>
+
+    <section id="screen-updates" class="screen hidden">
+      <header class="manage-head">
+        <div class="manage-title">
+          <h1 data-i18n="update.title">Available updates</h1>
+          <p id="updates-summary" class="dim"></p>
+        </div>
+        <div class="manage-tools">
+          <button id="updates-refresh" class="icon-btn" data-i18n-title="manage.refresh">
+            <span id="updates-refresh-icon"></span>
+          </button>
+          <button id="updates-all" class="btn primary update-all" data-i18n="update.updateAll">
+            Update all
+          </button>
+        </div>
+      </header>
+
+      <div id="updates-list" class="manage-list"></div>
+
+      <div id="updates-empty" class="manage-empty hidden">
+        <div class="manage-empty-icon">
+          <svg viewBox="0 0 512 512" aria-hidden="true">
+            <path d="M256 512A256 256 0 1 0 256 0a256 256 0 1 0 0 512zM369 209L241 337c-9.4 9.4-24.6 9.4-33.9 0l-64-64c-9.4-9.4-9.4-24.6 0-33.9s24.6-9.4 33.9 0l47 47L335 175c9.4-9.4 24.6-9.4 33.9 0s9.4 24.6 0 33.9z" />
+          </svg>
+        </div>
+        <h2 data-i18n="update.empty">Everything is up to date</h2>
+        <p class="dim" data-i18n="update.emptyHint">No updates are available right now.</p>
+      </div>
+
+      <footer class="manage-foot">
+        <span id="updates-status" class="status dim"></span>
+        <span class="grow"></span>
+        <span class="fine" data-i18n="update.footHint">
+          Updates are applied through your package manager
         </span>
       </footer>
     </section>
@@ -277,8 +326,50 @@
       </div>
 
       <div class="modal-actions">
+        <button id="remove-copy" class="btn ghost hidden" data-i18n="update.copyLog">Copy log</button>
+        <button id="remove-retry" class="btn danger hidden" data-i18n="action.retry">Retry</button>
         <button id="remove-cancel" class="btn ghost" data-i18n="action.cancel">Cancel</button>
         <button id="remove-confirm" class="btn danger" data-i18n="action.remove">Remove</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="details-modal" class="modal hidden">
+    <div class="modal-card details-card">
+      <header class="remove-head">
+        <div id="details-icon" class="app-icon big"></div>
+        <div class="remove-titles">
+          <h2 id="details-name"></h2>
+          <p id="details-meta" class="dim"></p>
+        </div>
+      </header>
+      <div id="details-body" class="details-body"></div>
+      <div class="modal-actions">
+        <button id="details-open" class="btn ghost" data-i18n="details.open">Open</button>
+        <button id="details-uninstall" class="btn danger-ghost" data-i18n="action.remove">
+          Uninstall
+        </button>
+        <span class="grow"></span>
+        <button id="details-close" class="btn primary" data-i18n="action.close">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="update-modal" class="modal hidden">
+    <div class="modal-card update-card">
+      <header class="remove-head">
+        <div class="update-orb"><span id="update-spinner"></span></div>
+        <div class="remove-titles">
+          <h2 data-i18n="update.modalTitle">Updating software</h2>
+          <p id="update-sub" class="dim"></p>
+        </div>
+      </header>
+      <div class="bar"><div id="update-bar" class="bar-fill indeterminate"></div></div>
+      <pre id="update-log" class="remove-log"></pre>
+      <div class="modal-actions">
+        <button id="update-copy" class="btn ghost" data-i18n="update.copyLog">Copy log</button>
+        <span class="grow"></span>
+        <button id="update-close" class="btn primary" data-i18n="action.close">Close</button>
       </div>
     </div>
   </div>
@@ -321,6 +412,7 @@
   </div>
 
   <script src="i18n.js"></script>
+  <script src="updates.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

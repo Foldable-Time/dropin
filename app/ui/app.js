@@ -147,6 +147,11 @@
     filterSource: "all",
     showAllPackages: false,
     search: "",
+    sort: "name",
+    updates: [],
+    updatesLoaded: false,
+    updatesLoading: false,
+    updating: false,
     removing: false,
     removeTarget: null,
     removePreview: null,
@@ -292,15 +297,16 @@
       screen.classList.toggle("hidden", screen.id !== `screen-${name}`);
     }
     const nav = $("mode-nav");
-    const showNav = name === "installed" || name === "empty";
+    const showNav = name === "installed" || name === "updates" || name === "empty";
     nav.classList.toggle("hidden", !showNav);
     $("tab-installed").classList.toggle("active", name === "installed");
+    $("tab-updates").classList.toggle("active", name === "updates");
     $("tab-install").classList.toggle("active", name === "empty");
     const title = document.querySelector(".win-title");
     if (title) {
-      title.textContent = name === "installed" ? "Dropin Apps" : "Dropin";
+      title.textContent = showNav && name !== "empty" ? "Dropin Apps" : "Dropin";
     }
-    if (name === "installed") {
+    if (name === "installed" || name === "updates") {
       document.title = "Dropin Apps";
     } else if (name === "empty") {
       document.title = "Dropin";
@@ -875,6 +881,8 @@
     state.installing = false;
     state.lastResult = "ok";
     state.appsLoaded = false;
+    state.updatesLoaded = false;
+    window.DropinUpdates?.invalidate();
     invoke("ui_log", { message: "install done" }).catch(() => {});
 
     const pkg = state.pkg;
@@ -951,6 +959,13 @@
     if (mode === "installed") {
       showScreen("installed");
       if (!state.appsLoaded && !state.appsLoading) loadInstalled(false);
+      return;
+    }
+    if (mode === "updates") {
+      showScreen("updates");
+      if (!state.updatesLoaded && !state.updatesLoading) {
+        window.DropinUpdates?.load(false);
+      }
       return;
     }
     if (state.installing) {
@@ -1032,9 +1047,37 @@
     );
   }
 
+  const APP_PAGE = 80;
+
+  function sortApps(apps) {
+    const name = (app) => (app.name || app.package || "").toLowerCase();
+    apps.sort((a, b) => {
+      if (state.sort === "size") {
+        return (b.size || 0) - (a.size || 0) || name(a).localeCompare(name(b));
+      }
+      if (state.sort === "source") {
+        return a.source.localeCompare(b.source) || name(a).localeCompare(name(b));
+      }
+      return name(a).localeCompare(name(b)) || a.package.localeCompare(b.package);
+    });
+  }
+
+  function appendAppChunk() {
+    const list = $("manage-list");
+    const filtered = state.filteredApps || [];
+    const start = state.renderedApps || 0;
+    const next = filtered.slice(start, start + APP_PAGE);
+    if (next.length === 0) return;
+    const fragment = document.createDocumentFragment();
+    for (const app of next) {
+      fragment.append(renderAppRow(app));
+    }
+    list.append(fragment);
+    state.renderedApps = start + next.length;
+  }
+
   function renderApps() {
     const list = $("manage-list");
-    const fragment = document.createDocumentFragment();
     const query = state.search.trim().toLowerCase();
     const visible = state.apps.filter((app) => {
       if (state.filterSource !== "all" && app.source !== state.filterSource) {
@@ -1042,17 +1085,18 @@
       }
       return matchesSearch(app, query);
     });
+    sortApps(visible);
+    state.filteredApps = visible;
+    state.renderedApps = 0;
 
     const countKey = state.showAllPackages ? "manage.countAll" : "manage.count";
     $("manage-count").textContent = state.appsLoading
       ? t("manage.loading")
       : tn(countKey, visible.length, { total: state.apps.length });
 
-    for (const app of visible) {
-      fragment.append(renderAppRow(app));
-    }
-    list.replaceChildren(fragment);
+    list.replaceChildren();
     list.scrollTop = 0;
+    appendAppChunk();
     list.classList.toggle(
       "hidden",
       !state.appsLoading && visible.length === 0
@@ -1121,11 +1165,112 @@
       button.disabled = true;
       button.title = t(app.protected_reason || "manage.protected");
     } else {
-      button.addEventListener("click", () => openRemoveModal(app));
+      button.addEventListener("click", (event) => {
+        event.stopPropagation();
+        openRemoveModal(app);
+      });
     }
 
     row.append(iconBox, main, size, button);
+    row.addEventListener("click", (event) => {
+      if (event.target.closest("button")) return;
+      openDetails(app);
+    });
     return row;
+  }
+
+  function detailRow(label, value, mono) {
+    const row = el("div", "details-row");
+    row.append(el("span", "details-label", label));
+    row.append(
+      el("span", `details-value${mono ? " mono" : ""}`, value || t("details.none"))
+    );
+    return row;
+  }
+
+  function closeDetailsModal() {
+    $("details-modal").classList.add("hidden");
+  }
+
+  function openDetails(app) {
+    $("details-name").textContent = app.name || app.package;
+    $("details-meta").textContent = [
+      appSourceLabel(app),
+      app.package,
+      app.version,
+    ]
+      .filter(Boolean)
+      .join("  ·  ");
+    const iconBox = $("details-icon");
+    iconBox.replaceChildren();
+    if (app.icon) {
+      const img = document.createElement("img");
+      img.src = app.icon;
+      img.alt = "";
+      iconBox.append(img);
+    } else {
+      const letter = Array.from((app.name || app.package || "?").trim())[0] || "?";
+      iconBox.append(el("span", "app-fallback", letter.toUpperCase()));
+    }
+
+    const body = $("details-body");
+    body.replaceChildren();
+    body.append(detailRow(t("details.source"), appSourceLabel(app)));
+    body.append(detailRow(t("details.package"), app.package, true));
+    body.append(detailRow(t("details.version"), app.version, true));
+    body.append(detailRow(t("details.size"), appSize(app)));
+    if (app.scope) body.append(detailRow(t("details.scope"), app.scope));
+    if (app.section) body.append(detailRow(t("details.section"), app.section));
+    if (app.summary) body.append(detailRow(t("details.summary"), app.summary));
+    if (app.desktop_path) {
+      body.append(detailRow(t("details.desktop"), app.desktop_path, true));
+    }
+    if (app.exec) body.append(detailRow(t("details.exec"), app.exec, true));
+    if (app.binary_path) {
+      body.append(detailRow(t("details.binary"), app.binary_path, true));
+    }
+    if (app.user_data && app.user_data.length > 0) {
+      const row = el("div", "details-row");
+      row.append(el("span", "details-label", t("details.userData")));
+      const value = el("span", "details-value mono");
+      const list = el("ul", "path-list");
+      for (const path of app.user_data) list.append(el("li", "", path));
+      value.append(list);
+      row.append(value);
+      body.append(row);
+    }
+    if (app.protected) {
+      body.append(
+        detailRow(
+          t("details.protected"),
+          t(app.protected_reason || "manage.protected")
+        )
+      );
+    }
+
+    $("details-open").disabled = !app.exec;
+    $("details-open").onclick = async () => {
+      if (!app.exec) return;
+      try {
+        await invoke("launch_app", { exec: app.exec });
+        toast(t("toast.launched"));
+      } catch (error) {
+        toast(localize(String(error)));
+      }
+    };
+
+    const uninstall = $("details-uninstall");
+    uninstall.disabled = app.protected;
+    uninstall.title = app.protected
+      ? t(app.protected_reason || "manage.protected")
+      : "";
+    uninstall.onclick = () => {
+      if (app.protected) return;
+      closeDetailsModal();
+      openRemoveModal(app);
+    };
+
+    $("details-modal").classList.remove("hidden");
   }
 
   function addRemoveNote(tone, iconName, text) {
@@ -1156,6 +1301,9 @@
     $("remove-cancel").classList.remove("hidden");
     $("remove-cancel").disabled = false;
     $("remove-confirm").disabled = true;
+    $("remove-copy").classList.add("hidden");
+    $("remove-copy").disabled = true;
+    $("remove-retry").classList.add("hidden");
     $("remove-log").textContent = "";
     $("remove-notes").replaceChildren();
   }
@@ -1222,6 +1370,9 @@
     $("remove-confirm").className = "btn danger";
     $("remove-confirm").textContent = t("remove.confirm");
     $("remove-confirm").disabled = true;
+    $("remove-copy").classList.add("hidden");
+    $("remove-copy").disabled = true;
+    $("remove-retry").classList.add("hidden");
     $("remove-log").textContent = "";
     $("remove-notes").replaceChildren();
     $("remove-userdata-row").classList.add("hidden");
@@ -1331,6 +1482,7 @@
     }
     $("remove-log").textContent = state.removeLogs.join("\n");
     $("remove-log").scrollTop = $("remove-log").scrollHeight;
+    $("remove-copy").disabled = false;
   }
 
   async function startRemove() {
@@ -1356,6 +1508,9 @@
     $("remove-cancel").classList.remove("hidden");
     $("remove-cancel").disabled = true;
     $("remove-cancel").textContent = t("progress.cannotCancel");
+    $("remove-copy").classList.remove("hidden");
+    $("remove-copy").disabled = true;
+    $("remove-retry").classList.add("hidden");
     $("remove-options").querySelectorAll("input").forEach((input) => {
       input.disabled = true;
     });
@@ -1397,6 +1552,9 @@
       );
       $("remove-confirm").textContent = t("action.close");
       $("remove-confirm").className = "btn ghost";
+      $("remove-retry").classList.remove("hidden");
+      $("remove-copy").classList.toggle("hidden", state.removeLogs.length === 0);
+      $("remove-copy").disabled = state.removeLogs.length === 0;
       $("remove-options").querySelectorAll("input").forEach((input) => {
         input.disabled = false;
       });
@@ -1428,7 +1586,12 @@
       $("remove-autoremove-row").classList.add("hidden");
       $("remove-confirm").textContent = t("action.finish");
       $("remove-confirm").className = "btn primary";
+      $("remove-retry").classList.add("hidden");
+      $("remove-copy").classList.toggle("hidden", state.removeLogs.length === 0);
+      $("remove-copy").disabled = state.removeLogs.length === 0;
       state.appsLoaded = false;
+      state.updatesLoaded = false;
+      window.DropinUpdates?.invalidate();
       loadInstalled(false);
     }
   }
@@ -1489,6 +1652,7 @@
   }
 
   $("tab-installed").addEventListener("click", () => switchMode("installed"));
+  $("tab-updates").addEventListener("click", () => switchMode("updates"));
   $("tab-install").addEventListener("click", () => switchMode("install"));
 
   let searchTimer = null;
@@ -1515,6 +1679,18 @@
   });
 
   $("manage-refresh").addEventListener("click", () => loadInstalled(true));
+
+  $("manage-sort").addEventListener("change", () => {
+    state.sort = $("manage-sort").value || "name";
+    renderApps();
+  });
+
+  $("manage-list").addEventListener("scroll", () => {
+    const list = $("manage-list");
+    if (list.scrollTop + list.clientHeight >= list.scrollHeight - 320) {
+      appendAppChunk();
+    }
+  });
 
   for (const input of document.querySelectorAll('input[name="remove-mode"]')) {
     input.addEventListener("change", () => {
@@ -1552,10 +1728,44 @@
     resetRemoveModal();
   });
 
+  $("remove-copy").addEventListener("click", async () => {
+    const text = state.removeLogs.join("\n");
+    if (!text) return;
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(text);
+      } else {
+        const area = document.createElement("textarea");
+        area.value = text;
+        document.body.append(area);
+        area.select();
+        document.execCommand("copy");
+        area.remove();
+      }
+      toast(t("update.copied"));
+    } catch (error) {
+      toast(t("update.copyFailed"));
+    }
+  });
+
+  $("remove-retry").addEventListener("click", () => {
+    state.removeDone = false;
+    state.removeSucceeded = false;
+    $("remove-retry").classList.add("hidden");
+    $("remove-notes").replaceChildren();
+    $("remove-confirm").className = "btn danger";
+    startRemove();
+  });
+
   $("remove-modal").addEventListener("click", (event) => {
     if (event.target.id === "remove-modal" && !state.removing) {
       resetRemoveModal();
     }
+  });
+
+  $("details-close").addEventListener("click", closeDetailsModal);
+  $("details-modal").addEventListener("click", (event) => {
+    if (event.target.id === "details-modal") closeDetailsModal();
   });
 
   // ---------------------------------------------------------------- 事件绑定
@@ -1665,10 +1875,34 @@
     if (event.target.id === "launcher-modal") closeLauncherModal();
   });
   document.addEventListener("keydown", (event) => {
-    if (event.key !== "Escape") return;
-    closeLauncherModal();
-    if (!state.removing && !$("remove-modal").classList.contains("hidden")) {
-      resetRemoveModal();
+    if (event.key === "Escape") {
+      closeLauncherModal();
+      closeDetailsModal();
+      if (!state.removing && !$("remove-modal").classList.contains("hidden")) {
+        resetRemoveModal();
+      }
+      return;
+    }
+
+    const target = event.target;
+    const typing =
+      target &&
+      (target.tagName === "INPUT" ||
+        target.tagName === "TEXTAREA" ||
+        target.tagName === "SELECT");
+    if (typing) return;
+
+    if (
+      state.screen === "installed" &&
+      ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "f")
+    ) {
+      event.preventDefault();
+      $("manage-search").focus();
+      return;
+    }
+    if (state.screen === "installed" && event.key === "/") {
+      event.preventDefault();
+      $("manage-search").focus();
     }
   });
 
@@ -1881,6 +2115,19 @@
       }
       showScreen("installed");
       await loadInstalled(false);
+      window.DropinUpdates?.load(false);
+      if (flags.manageUpdates) {
+        switchMode("updates");
+      }
+      if (flags.manageDetails) {
+        const app = state.apps.find(
+          (item) =>
+            item.id === flags.manageDetails ||
+            item.package === flags.manageDetails ||
+            item.name === flags.manageDetails
+        );
+        if (app) openDetails(app);
+      }
       if (flags.manageDemo) {
         const app = state.apps.find(
           (item) =>
@@ -1905,6 +2152,26 @@
       refreshDefaultHandler();
     }
   }
+
+  window.DropinApp = {
+    invoke,
+    listen,
+    t,
+    tn,
+    el,
+    iconSvg,
+    toast,
+    showScreen,
+    state,
+    $,
+    localize,
+    appSourceLabel,
+    appSize,
+    formatBytes,
+    openRemoveModal,
+    loadInstalled,
+  };
+  window.DropinUpdates?.init(window.DropinApp);
 
   init();
 })();

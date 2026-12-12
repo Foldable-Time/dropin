@@ -33,9 +33,10 @@
 
 ## ✨ Warum Dropin?
 
-Dropin ist ein kleiner Paketmanager mit nativem Desktop-Gefühl — besonders für Cutefish. Er installiert lokale Pakete und deinstalliert Software aus den Quellen, die du bereits nutzt, ganz ohne Store.
+Dropin ist ein kleiner Paketmanager mit nativem Desktop-Gefühl — besonders für Cutefish. Er installiert lokale Pakete, hält Software aktuell und deinstalliert Software aus den Quellen, die du bereits nutzt, ganz ohne Store.
 
 - 📦 **Lokale Pakete installieren** — `.deb`, `.rpm`, `.AppImage`, `.pkg.tar.*`
+- 🔄 **Software aktuell halten** — Aktualisierungen von APT, Flatpak und Snap prüfen und installieren
 - 🧹 **Überall deinstallieren** — APT/dpkg, Flatpak, Snap, AppImage
 - 🛡️ **Standardmäßig sicher** — geschützte Systempakete und Abhängigkeitsvorschau
 - 🧼 **Einstellungen behalten oder vollständig entfernen** — du entscheidest über Konfiguration und Benutzerdaten
@@ -114,6 +115,10 @@ Unterstützte Quellen:
 - 🟣 Snap
 - 🟢 Von Dropin installierte AppImages
 
+### Software aktualisieren
+
+Öffne den Tab **Aktualisierungen**, um verfügbare APT-, Flatpak- und Snap-Updates zu sehen. Aktualisiere einzelne Apps oder nutze **Alle aktualisieren**.
+
 ### Deinstallieren
 
 Klicke rechts neben einer App auf **Deinstallieren**:
@@ -142,7 +147,11 @@ Mit `DROPIN_LANG=zh-CN|zh-TW|de|ko|en` lässt sich die Sprache überschreiben.
 ## 📖 Dokumentation
 
 - Technische Details, Build, Packaging, Debugging und Einschränkungen: [docs/TECHNICAL.md](docs/TECHNICAL.md)
+- Roadmap: [docs/ROADMAP.md](docs/ROADMAP.md)
+- Changelog: [CHANGELOG.md](CHANGELOG.md)
 - Release Notes: [docs/RELEASE_NOTES_v0.1.0.md](docs/RELEASE_NOTES_v0.1.0.md)
+- Mitwirken: [CONTRIBUTING.md](CONTRIBUTING.md)
+- Sicherheitsrichtlinie: [SECURITY.md](SECURITY.md)
 - Hinweise zu Drittanbieter-Ressourcen: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)
 
 ## 🤝 Mitwirken
