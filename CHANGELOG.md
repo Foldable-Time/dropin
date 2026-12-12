@@ -8,11 +8,16 @@ All notable changes to Dropin are documented here. The format is based on [Keep 
 
 - **Updates tab** for APT, Flatpak (system and user), and Snap.
 - Update one application or all available updates.
+- **Batch uninstall**: select multiple apps, preview combined dependency impact, and remove them sequentially.
+- **Cleanup tab**: unused APT dependencies, APT package cache, and unused Flatpak runtimes.
 - Application details dialog with package, version, size, source, desktop file, command, and user-data information.
 - Sorting by name, size, or source.
 - Incremental list rendering for large package sets.
-- “Copy log” in update and removal dialogs.
+- Custom-styled select controls and a cleaner dropdown appearance.
+- “Copy log” in update, batch, cleanup, and removal dialogs.
 - Retry button after a failed removal.
+- Running-application warning before removal.
+- AppImage files are moved to the desktop trash when possible, with a permanent-delete fallback.
 - Keyboard shortcut: `Ctrl+F` / `/` focuses the search field in the manager.
 - Helper `--version` and `--capabilities` commands.
 - Helper ownership check before `pkexec`.
@@ -22,6 +27,8 @@ All notable changes to Dropin are documented here. The format is based on [Keep 
 
 - Update discovery and update flows are split into `crates/dropin-manage/src/updates.rs` and `app/src-tauri/src/updates.rs`.
 - Update UI is split into `app/ui/updates.js`.
+- Cleanup logic is split into `crates/dropin-manage/src/cleanup.rs`, `app/src-tauri/src/cleanup.rs`, and `app/ui/cleanup.js`.
+- Helper capabilities now include `cleanup`.
 - The manager list is rendered in chunks instead of creating every row at once.
 
 ### Fixed

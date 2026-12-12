@@ -41,7 +41,7 @@ fn main() {
     }
     if env::args().skip(1).any(|arg| arg == "--capabilities") {
         println!(
-            "dropin-helper {}; capabilities=install,remove,update; sources=apt,flatpak,snap",
+            "dropin-helper {}; capabilities=install,remove,update,cleanup; sources=apt,flatpak,snap",
             env!("CARGO_PKG_VERSION")
         );
         return;
@@ -54,7 +54,8 @@ fn main() {
             eprintln!(
                 "用法: dropin-helper --socket <路径> [--action install --kind <deb|rpm|arch> --deb <路径>] \
                  [--action remove --source <apt|flatpak|snap> --target <名称> [--purge]] \
-                 [--action update --source <apt|flatpak|snap> --target <名称|all>]"
+                 [--action update --source <apt|flatpak|snap> --target <名称|all>] \
+                 [--action cleanup --source <apt|flatpak> --target <autoremove|cache|unused>]"
             );
             std::process::exit(2);
         }
@@ -101,13 +102,15 @@ fn parse_args() -> Result<Args, String> {
         }
     }
 
-    if !matches!(action.as_str(), "install" | "remove" | "update") {
+    if !matches!(action.as_str(), "install" | "remove" | "update" | "cleanup") {
         return Err(format!("未知操作: {action}"));
     }
     if action == "install" && deb.is_none() {
         return Err("安装操作缺少 --deb".into());
     }
-    if matches!(action.as_str(), "remove" | "update") && (source.is_empty() || target.is_empty()) {
+    if matches!(action.as_str(), "remove" | "update" | "cleanup")
+        && (source.is_empty() || target.is_empty())
+    {
         return Err("该操作缺少 --source 或 --target".into());
     }
 
@@ -136,6 +139,9 @@ fn run(args: Args) -> Result<(), String> {
     } else if args.action == "remove" {
         validate_remove_target(&args)?;
         None
+    } else if args.action == "cleanup" {
+        validate_cleanup_target(&args)?;
+        None
     } else {
         validate_update_target(&args)?;
         None
@@ -162,6 +168,13 @@ fn run(args: Args) -> Result<(), String> {
             "flatpak" => run_flatpak_update(&stream, &args),
             "snap" => run_snap_update(&stream, &args),
             other => Err(format!("不支持升级来源: {other}")),
+        }
+    } else if args.action == "cleanup" {
+        send(&stream, json!({"event": "phase", "phase": "cleanup"}));
+        match args.source.as_str() {
+            "apt" => run_cleanup_apt(&stream, &args),
+            "flatpak" => run_cleanup_flatpak(&stream, &args),
+            other => Err(format!("不支持清理来源: {other}")),
         }
     } else {
         send(&stream, json!({"event": "phase", "phase": "install"}));
@@ -549,6 +562,48 @@ fn run_snap_update(stream: &Arc<Mutex<UnixStream>>, args: &Args) -> Result<(), S
     run_simple(stream, command, "snap refresh", &[])
 }
 
+fn run_cleanup_apt(stream: &Arc<Mutex<UnixStream>>, args: &Args) -> Result<(), String> {
+    let mut command = Command::new("/usr/bin/apt-get");
+    match args.target.as_str() {
+        "autoremove" => {
+            command.args(["autoremove", "--purge", "-y"]);
+        }
+        "cache" => {
+            command.arg("clean");
+        }
+        other => return Err(format!("不支持的 APT 清理任务: {other}")),
+    }
+    run_simple(
+        stream,
+        command,
+        "apt cleanup",
+        &[("DEBIAN_FRONTEND", "noninteractive")],
+    )
+}
+
+fn run_cleanup_flatpak(stream: &Arc<Mutex<UnixStream>>, args: &Args) -> Result<(), String> {
+    if args.target != "unused" {
+        return Err(format!("不支持的 Flatpak 清理任务: {}", args.target));
+    }
+    let mut command = Command::new("flatpak");
+    command.args([
+        "uninstall",
+        "--unused",
+        "--system",
+        "--noninteractive",
+        "--assumeyes",
+    ]);
+    run_simple(
+        stream,
+        command,
+        "flatpak cleanup",
+        &[
+            ("HOME", "/root"),
+            ("XDG_DATA_DIRS", "/usr/local/share:/usr/share"),
+        ],
+    )
+}
+
 fn run_simple(
     stream: &Arc<Mutex<UnixStream>>,
     mut command: Command,
@@ -854,6 +909,13 @@ fn validate_socket(socket: &str) -> Result<(), String> {
     }
 
     Ok(())
+}
+
+fn validate_cleanup_target(args: &Args) -> Result<(), String> {
+    match (args.source.as_str(), args.target.as_str()) {
+        ("apt", "autoremove" | "cache") | ("flatpak", "unused") => Ok(()),
+        (source, target) => Err(format!("不支持的清理任务: {source}/{target}")),
+    }
 }
 
 fn validate_update_target(args: &Args) -> Result<(), String> {

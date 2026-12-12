@@ -52,6 +52,10 @@ fn start_update(app: AppHandle, ids: Vec<String>, all: bool) -> Result<(), Strin
         state.updating.store(false, Ordering::SeqCst);
         return Err(ierr("error.busyRemoval"));
     }
+    if state.cleaning.load(Ordering::SeqCst) {
+        state.updating.store(false, Ordering::SeqCst);
+        return Err(ierr("error.busyCleanup"));
+    }
     let busy_install = match state.session.lock() {
         Ok(session) => session.is_some(),
         Err(_) => {

@@ -4,15 +4,18 @@
 
 pub mod appimage;
 pub mod apt;
+pub mod cleanup;
 pub mod desktop;
 pub mod flatpak;
 pub mod icons;
 pub mod model;
 pub mod remove;
+pub mod running;
 pub mod snap;
 pub mod updates;
 pub mod userdata;
 
+pub use cleanup::{CleanupPackage, CleanupPreview};
 pub use model::{InstalledApp, RemovalPreview, Source, UserDataResult};
 pub use updates::{list_updates, UpdateEntry};
 

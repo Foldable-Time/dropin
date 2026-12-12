@@ -38,6 +38,8 @@ Dropin ist ein kleiner Paketmanager mit nativem Desktop-Gefühl — besonders f�
 - 📦 **Lokale Pakete installieren** — `.deb`, `.rpm`, `.AppImage`, `.pkg.tar.*`
 - 🔄 **Software aktuell halten** — Aktualisierungen von APT, Flatpak und Snap prüfen und installieren
 - 🧹 **Überall deinstallieren** — APT/dpkg, Flatpak, Snap, AppImage
+- 🧺 **Stapel-Deinstallation** — mehrere Apps auswählen und gemeinsam entfernen
+- 🧽 **Systembereinigung** — ungenutzte Abhängigkeiten, Paket-Cache und Flatpak-Runtimes entfernen
 - 🛡️ **Standardmäßig sicher** — geschützte Systempakete und Abhängigkeitsvorschau
 - 🧼 **Einstellungen behalten oder vollständig entfernen** — du entscheidest über Konfiguration und Benutzerdaten
 - 🔎 **Suchen und filtern** — standardmäßig Apps, optional alle Pakete
@@ -130,7 +132,25 @@ Klicke rechts neben einer App auf **Deinstallieren**:
   <img src="assets/screenshot-uninstall.png" alt="Dropin-Deinstallationsdialog" width="620">
 </p>
 
-Systemkritische Pakete, zentrale Desktop-Komponenten und Dropin selbst sind als **Geschützt** markiert und können nicht über die Oberfläche entfernt werden.
+Systemkritische Pakete, zentrale Desktop-Komponenten und Dropin selbst sind als **Geschützt** markiert und können nicht über die Oberfläche entfernt werden. Dropin warnt, wenn eine App zu laufen scheint, und verschiebt AppImage-Dateien nach Möglichkeit in den Papierkorb.
+
+### Stapel-Deinstallation
+
+Aktiviere die Kontrollkästchen links neben mehreren Apps und wähle **Ausgewählte deinstallieren**. Dropin zeigt die kombinierten Abhängigkeitsauswirkungen und entfernt die Apps nacheinander mit Fortschritt und gemeinsamem Protokoll.
+
+### System bereinigen
+
+Öffne den Tab **Aufräumen**:
+
+- ungenutzte APT-Abhängigkeiten und ihre Größe
+- Größe des APT-Paket-Caches
+- ungenutzte Flatpak-Runtimes
+
+Jede Aktion hat eine eigene Schaltfläche und ein eigenes Protokoll.
+
+<p align="center">
+  <img src="assets/screenshot-cleanup.png" alt="Dropin-Systembereinigung" width="720">
+</p>
 
 ## 🌍 Sprachen
 

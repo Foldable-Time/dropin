@@ -39,6 +39,7 @@
         <span data-i18n="nav.updates">Updates</span>
         <span id="updates-badge" class="tab-badge hidden"></span>
       </button>
+      <button id="tab-cleanup" class="mode-tab" data-i18n="nav.cleanup">Cleanup</button>
       <button id="tab-install" class="mode-tab" data-i18n="nav.install">Install</button>
     </nav>
 
@@ -69,11 +70,13 @@
         <span class="grow"></span>
         <label class="sort">
           <span data-i18n="manage.sort">Sort</span>
-          <select id="manage-sort">
-            <option value="name" data-i18n="manage.sortName">Name</option>
-            <option value="size" data-i18n="manage.sortSize">Size</option>
-            <option value="source" data-i18n="manage.sortSource">Source</option>
-          </select>
+          <span class="select-wrap">
+            <select id="manage-sort">
+              <option value="name" data-i18n="manage.sortName">Name</option>
+              <option value="size" data-i18n="manage.sortSize">Size</option>
+              <option value="source" data-i18n="manage.sortSource">Source</option>
+            </select>
+          </span>
         </label>
         <label class="check small">
           <input id="manage-all-packages" type="checkbox" />
@@ -82,6 +85,15 @@
       </div>
 
       <div id="manage-list" class="manage-list"></div>
+
+      <div id="selection-bar" class="selection-bar hidden">
+        <span id="selection-count"></span>
+        <button id="selection-clear" class="link" data-i18n="manage.clearSelection">Clear</button>
+        <span class="grow"></span>
+        <button id="selection-remove" class="btn danger" data-i18n="manage.removeSelected">
+          Uninstall selected
+        </button>
+      </div>
 
       <div id="manage-empty" class="manage-empty hidden">
         <div class="manage-empty-icon">
@@ -141,6 +153,30 @@
       </footer>
     </section>
 
+    <section id="screen-cleanup" class="screen hidden">
+      <header class="manage-head">
+        <div class="manage-title">
+          <h1 data-i18n="cleanup.title">System cleanup</h1>
+          <p id="cleanup-summary" class="dim"></p>
+        </div>
+        <div class="manage-tools">
+          <button id="cleanup-refresh" class="icon-btn" data-i18n-title="manage.refresh">
+            <span id="cleanup-refresh-icon"></span>
+          </button>
+        </div>
+      </header>
+
+      <div id="cleanup-cards" class="cleanup-cards"></div>
+
+      <footer class="manage-foot">
+        <span id="cleanup-status" class="status dim"></span>
+        <span class="grow"></span>
+        <span class="fine" data-i18n="cleanup.footHint">
+          Cleanup actions run through your system package manager
+        </span>
+      </footer>
+    </section>
+
     <section id="screen-empty" class="screen">
       <div class="empty">
         <div class="logo">
@@ -193,10 +229,12 @@
 
       <label id="conf-row" class="option hidden">
         <span data-i18n="conf.label">On config file conflict</span>
-        <select id="conf-policy">
-          <option value="keep" data-i18n="conf.keep">Keep existing configuration</option>
-          <option value="new" data-i18n="conf.new">Use the package's new configuration</option>
-        </select>
+        <span class="select-wrap">
+          <select id="conf-policy">
+            <option value="keep" data-i18n="conf.keep">Keep existing configuration</option>
+            <option value="new" data-i18n="conf.new">Use the package's new configuration</option>
+          </select>
+        </span>
       </label>
 
       <footer class="actions">
@@ -374,6 +412,81 @@
     </div>
   </div>
 
+  <div id="batch-modal" class="modal hidden">
+    <div class="modal-card remove-card">
+      <header class="remove-head">
+        <div class="update-orb"><span id="batch-orb"></span></div>
+        <div class="remove-titles">
+          <h2 id="batch-title" data-i18n="batch.title">Uninstall selected apps</h2>
+          <p id="batch-meta" class="dim"></p>
+        </div>
+      </header>
+
+      <div id="batch-apps" class="batch-apps"></div>
+      <div id="batch-notes" class="notes"></div>
+
+      <div id="batch-options" class="remove-options">
+        <label class="radio-card">
+          <input type="radio" name="batch-mode" value="keep" checked />
+          <span class="radio-body">
+            <span class="radio-title" data-i18n="remove.keep">Remove and keep settings</span>
+            <span class="radio-desc" data-i18n="remove.keepHint">
+              Removes the app but keeps configuration files and user data.
+            </span>
+          </span>
+        </label>
+        <label class="radio-card">
+          <input type="radio" name="batch-mode" value="purge" />
+          <span class="radio-body">
+            <span class="radio-title" data-i18n="remove.purge">Purge everything</span>
+            <span class="radio-desc" data-i18n="remove.purgeHint">
+              Removes the app, system configuration and selected user data.
+            </span>
+          </span>
+        </label>
+      </div>
+
+      <label id="batch-userdata-row" class="check hidden">
+        <input id="batch-userdata" type="checkbox" checked />
+        <span data-i18n="remove.userData">Also delete the user data below</span>
+      </label>
+      <label id="batch-autoremove-row" class="check hidden">
+        <input id="batch-autoremove" type="checkbox" />
+        <span data-i18n="remove.autoremove">Also remove dependencies that are no longer needed</span>
+      </label>
+
+      <div id="batch-progress" class="remove-progress hidden">
+        <div class="bar"><div id="batch-bar" class="bar-fill indeterminate"></div></div>
+        <pre id="batch-log" class="remove-log"></pre>
+      </div>
+
+      <div class="modal-actions">
+        <button id="batch-copy" class="btn ghost hidden" data-i18n="update.copyLog">Copy log</button>
+        <button id="batch-cancel" class="btn ghost" data-i18n="action.cancel">Cancel</button>
+        <button id="batch-confirm" class="btn danger" data-i18n="action.remove">Remove</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="cleanup-modal" class="modal hidden">
+    <div class="modal-card update-card">
+      <header class="remove-head">
+        <div class="update-orb"><span id="cleanup-spinner"></span></div>
+        <div class="remove-titles">
+          <h2 data-i18n="cleanup.modalTitle">Cleaning up</h2>
+          <p id="cleanup-sub" class="dim"></p>
+        </div>
+      </header>
+      <div class="bar"><div id="cleanup-bar" class="bar-fill indeterminate"></div></div>
+      <pre id="cleanup-log" class="remove-log"></pre>
+      <div class="modal-actions">
+        <button id="cleanup-copy" class="btn ghost" data-i18n="update.copyLog">Copy log</button>
+        <span class="grow"></span>
+        <button id="cleanup-close" class="btn primary" data-i18n="action.close">Close</button>
+      </div>
+    </div>
+  </div>
+
   <div id="toast" class="toast"></div>
 
   <div id="launcher-modal" class="modal hidden">
@@ -413,6 +526,7 @@
 
   <script src="i18n.js"></script>
   <script src="updates.js"></script>
+  <script src="cleanup.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

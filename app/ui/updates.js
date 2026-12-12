@@ -270,6 +270,7 @@
     if (event.reboot) appendLog(A.t("update.reboot"));
     A.state.appsLoaded = false;
     A.state.updatesLoaded = false;
+    window.DropinCleanup?.invalidate();
     A.toast(A.t("update.done"));
     load(false);
   }

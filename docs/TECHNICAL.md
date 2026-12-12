@@ -11,8 +11,10 @@ crates/dropin-helper    the only process that runs as root
 crates/dropin-cli       dropinctl, a command-line debugging tool
 app/src-tauri           Tauri shell: commands, privilege escalation, events, theme, AppImage/launcher
 app/src-tauri/src/updates.rs  update orchestration and event forwarding
+app/src-tauri/src/cleanup.rs  cleanup orchestration and event forwarding
 app/ui                  frontend (plain HTML/CSS/JS, no Node required)
 app/ui/updates.js       update screen and update progress dialog
+app/ui/cleanup.js       cleanup screen and cleanup progress dialog
 data/                   desktop entries, MIME, polkit policy
 packaging/              deb / rpm / AppImage packaging scripts
 docs/                   technical documentation and release notes
@@ -101,10 +103,11 @@ The following packages show a lock badge and cannot be removed from the UI:
 1. The frontend opens the uninstall dialog and calls `preview_removal`.
 2. APT runs `apt-get remove -s` or `apt-get purge -s` and parses `Remv` / `Purg` lines.
 3. If additional packages would be removed, the dialog lists them.
-4. The user chooses **Keep settings** or **Purge everything**.
-5. Root-required sources are handled via `pkexec` and the helper; user-level sources run directly.
-6. The helper sends `started`, `progress`, `log`, `done`, and `error` events over the socket.
-7. After a successful removal, user-level cleanup runs as needed and the frontend refreshes the list.
+4. The preview also checks whether the app appears to be running (`flatpak ps`, `pgrep`) and warns in the dialog.
+5. The user chooses **Keep settings** or **Purge everything**.
+6. Root-required sources are handled via `pkexec` and the helper; user-level sources run directly.
+7. The helper sends `started`, `progress`, `log`, `done`, and `error` events over the socket.
+8. After a successful removal, user-level cleanup runs as needed and the frontend refreshes the list.
 
 Removal semantics:
 
@@ -122,6 +125,7 @@ Removal semantics:
 - Symlinks are not followed; only the link itself is removed.
 - Before removal, paths must be absolute, under `$HOME`, and must not contain `..`.
 - APT user directories are inferred from package name, desktop ID, and Exec filename. Custom paths may remain.
+- AppImage binaries, launchers, and icons are moved to the desktop trash with `gio trash` when possible; if trashing fails (for example, across filesystem boundaries), they are removed directly.
 
 ### 3.7 Updates
 
@@ -146,6 +150,31 @@ The frontend listens to `update://event`: `started`, `group`, `indeterminate`, `
 - The manager supports sorting by name, size, or source.
 - The installed-software list renders in chunks of 80 rows and appends more as the user scrolls, instead of creating thousands of DOM nodes at once.
 - `Ctrl+F` or `/` focuses the manager search field; `Escape` closes open dialogs.
+
+### 3.9 Batch removal
+
+- Each app row has a checkbox; protected apps cannot be selected.
+- **Uninstall selected** opens a batch dialog and runs `preview_removal` for each selected app, combining the package sets and user-data paths.
+- Removals are executed one app at a time through the existing single-app removal flow. This keeps each step independently auditable and avoids a partially implemented multi-target helper protocol.
+- Progress and logs are combined in the batch dialog; the selection is cleared and the list is refreshed after the run.
+
+### 3.10 Cleanup
+
+The Cleanup tab uses `crates/dropin-manage/src/cleanup.rs` for a preview and the helper for execution:
+
+- **APT autoremove**: `apt-get autoremove -s` is parsed for the package list; sizes come from `dpkg-query`.
+- **APT cache**: the package cache size is the sum of files in `/var/cache/apt/archives`.
+- **Flatpak unused runtimes**: the exact decision is delegated to `flatpak uninstall --unused`; the UI does not pretend to know better than Flatpak.
+
+Execution goes through `--action cleanup` in the helper:
+
+| Source | Target | Command |
+|---|---|---|
+| apt | `autoremove` | `apt-get autoremove --purge -y` |
+| apt | `cache` | `apt-get clean` |
+| flatpak | `unused` | `flatpak uninstall --unused --system --noninteractive --assumeyes` |
+
+For Flatpak, the app process also runs `flatpak uninstall --unused --user --noninteractive --assumeyes`.
 
 ## 4. Security
 
@@ -292,6 +321,8 @@ Package contents:
 - `DROPIN_MANAGE_DEMO_PURGE=1`: show "Purge everything" mode with the previous flag.
 - `DROPIN_MANAGE_DEMO_REMOVE=1`: run the removal automatically (AppImage only, for end-to-end tests).
 - `DROPIN_MANAGE_UPDATES=1`: open the Updates tab after startup.
+- `DROPIN_MANAGE_CLEANUP=1`: open the Cleanup tab after startup.
+- `DROPIN_MANAGE_BATCH=<id,id>`: preselect apps and open the batch uninstall dialog.
 - `DROPIN_MANAGE_DETAILS=<id>`: open the details dialog for the given app.
 - `DROPIN_MANAGE_ALL=1`: show all packages by default in the manager.
 - `DROPIN_FORCE_NATIVE=1`: force native window decorations.
@@ -304,7 +335,7 @@ Package contents:
 - Snap install, update, and uninstall code is implemented but has not been tested on a machine with snapd installed.
 - APT/Flatpak update discovery is implemented; a Fedora/Flatpak-only real-world update test is still pending.
 - conffile handling is currently a global policy choice, not a per-file conflict dialog.
-- No update history or batch-removal support yet.
+- No update history yet. Batch removal is executed sequentially, so it is not a single atomic APT transaction.
 - An AppImage custom launcher may point to the original source file if the package is not installed.
 - "Purge everything" for APT only removes detected common user directories; custom paths may remain.
 - The portable AppImage includes only Dropin itself. System-level operations need the helper and polkit policy installed by the deb/rpm package.

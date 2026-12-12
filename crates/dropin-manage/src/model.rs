@@ -111,6 +111,8 @@ pub struct RemovalPreview {
     pub error: Option<String>,
     /// purge 时可以一同清理的用户目录。
     pub user_data: Vec<String>,
+    /// 应用当前是否看起来正在运行。
+    pub running: bool,
 }
 
 #[derive(Debug, Clone, Default, Serialize)]

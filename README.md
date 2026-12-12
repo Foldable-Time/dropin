@@ -38,6 +38,8 @@ Dropin is a small, native-feeling package manager for Linux desktops — especia
 - 📦 **Install local packages** — `.deb`, `.rpm`, `.AppImage`, `.pkg.tar.*`
 - 🔄 **Keep software fresh** — review and install updates from APT, Flatpak, and Snap
 - 🧹 **Uninstall from anywhere** — APT/dpkg, Flatpak, Snap, AppImage
+- 🧺 **Batch uninstall** — select multiple apps and remove them together
+- 🧽 **System cleanup** — clear unused dependencies, package cache, and Flatpak runtimes
 - 🛡️ **Safe by default** — protected system packages and dependency previews
 - 🧼 **Keep settings or purge** — choose what happens to config and user data
 - 🔎 **Search and filter** — app view by default, optional all-packages view
@@ -130,7 +132,25 @@ Click **Uninstall** on the right side of an app:
   <img src="assets/screenshot-uninstall.png" alt="Dropin uninstall dialog" width="620">
 </p>
 
-System-essential packages, core desktop components, and Dropin itself are marked as **Protected** and cannot be removed from the UI.
+System-essential packages, core desktop components, and Dropin itself are marked as **Protected** and cannot be removed from the UI. Dropin warns if an app appears to be running, and moves AppImage files to the desktop trash when possible.
+
+### Batch uninstall
+
+Tick the checkboxes on the left of several apps, then use **Uninstall selected**. Dropin previews the combined dependency impact and processes the removals one by one, showing progress and a combined log.
+
+### Clean up
+
+Open the **Cleanup** tab to see:
+
+- unused APT dependencies and their size
+- the APT package cache size
+- unused Flatpak runtimes
+
+Each action has its own button and logs, so you can decide what to clean.
+
+<p align="center">
+  <img src="assets/screenshot-cleanup.png" alt="Dropin system cleanup" width="720">
+</p>
 
 ## 🌍 Languages
 

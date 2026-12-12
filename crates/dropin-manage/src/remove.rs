@@ -8,6 +8,7 @@ use crate::model::{InstalledApp, RemovalPreview, Source};
 pub fn preview(app: &InstalledApp, purge: bool) -> RemovalPreview {
     let mut preview = RemovalPreview {
         user_data: app.user_data.clone(),
+        running: crate::running::is_running(app),
         ..RemovalPreview::default()
     };
 
@@ -62,7 +63,8 @@ fn fallback_error(text: &str) -> String {
         .to_string()
 }
 
-/// 删除 Dropin 安装的 AppImage、启动器、图标和可选的用户数据。
+/// 清理 Dropin 安装的 AppImage、启动器、图标和可选的用户数据。
+/// 文件会优先通过 `gio trash` 移入回收站，失败时再永久删除。
 pub fn remove_appimage(
     app: &InstalledApp,
     delete_user_data: bool,
@@ -76,7 +78,7 @@ pub fn remove_appimage(
     if let Some(path) = app.desktop_path.as_deref() {
         let path = Path::new(path);
         if path.starts_with(home.join(".local/share/applications")) {
-            remove_file(path, log, &mut errors);
+            trash_or_remove(path, log, &mut errors);
         }
     }
 
@@ -88,7 +90,7 @@ pub fn remove_appimage(
             .components()
             .any(|component| matches!(component, std::path::Component::ParentDir));
         if safe && path.starts_with(&home) && path.starts_with(home.join(".local/bin")) {
-            remove_file(path, log, &mut errors);
+            trash_or_remove(path, log, &mut errors);
         } else {
             errors.push(format!(
                 "refusing to remove binary outside ~/.local/bin: {binary}"
@@ -112,7 +114,20 @@ pub fn remove_appimage(
     }
 }
 
-fn remove_file(path: &Path, log: &mut dyn FnMut(String), errors: &mut Vec<String>) {
+fn trash_or_remove(path: &Path, log: &mut dyn FnMut(String), errors: &mut Vec<String>) {
+    if !path.exists() {
+        return;
+    }
+    let trashed = Command::new("gio")
+        .args(["trash"])
+        .arg(path)
+        .status()
+        .map(|status| status.success())
+        .unwrap_or(false);
+    if trashed && !path.exists() {
+        log(format!("Moved to trash: {}", path.display()));
+        return;
+    }
     match std::fs::remove_file(path) {
         Ok(()) => log(format!("Removed {}", path.display())),
         Err(error) if error.kind() == std::io::ErrorKind::NotFound => {}
@@ -169,7 +184,7 @@ fn remove_desktop_shortcuts(
                 text.contains(binary)
             };
             if matches {
-                remove_file(&path, log, errors);
+                trash_or_remove(&path, log, errors);
             }
         }
     }
@@ -195,7 +210,7 @@ fn remove_icons(home: &Path, icon_id: &str, log: &mut dyn FnMut(String), errors:
                     continue;
                 };
                 if stem == icon_id {
-                    remove_file(&path, log, errors);
+                    trash_or_remove(&path, log, errors);
                 }
             }
         }

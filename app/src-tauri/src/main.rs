@@ -8,6 +8,7 @@
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod cleanup;
 mod theme;
 mod updates;
 
@@ -47,6 +48,7 @@ pub(crate) struct AppState {
     pub(crate) remove_session: Mutex<Option<UnixStream>>,
     pub(crate) removing: AtomicBool,
     pub(crate) updating: AtomicBool,
+    pub(crate) cleaning: AtomicBool,
 }
 
 #[derive(Serialize)]
@@ -90,6 +92,9 @@ fn install_package(
         }
         if state.updating.load(Ordering::SeqCst) {
             return Err(ierr("error.busyUpdate"));
+        }
+        if state.cleaning.load(Ordering::SeqCst) {
+            return Err(ierr("error.busyCleanup"));
         }
         let session = state.session.lock().map_err(|_| ierr("error.stateLock"))?;
         if session.is_some() {
@@ -226,6 +231,8 @@ fn dev_flags() -> serde_json::Value {
         "manageDemoPurge": std::env::var("DROPIN_MANAGE_DEMO_PURGE").is_ok(),
         "manageDemoRemove": std::env::var("DROPIN_MANAGE_DEMO_REMOVE").is_ok(),
         "manageUpdates": std::env::var("DROPIN_MANAGE_UPDATES").is_ok(),
+        "manageCleanup": std::env::var("DROPIN_MANAGE_CLEANUP").is_ok(),
+        "manageBatch": std::env::var("DROPIN_MANAGE_BATCH").ok(),
         "manageDetails": std::env::var("DROPIN_MANAGE_DETAILS").ok(),
         "manageAll": std::env::var("DROPIN_MANAGE_ALL").is_ok(),
     })
@@ -311,6 +318,9 @@ fn remove_app(
     let state = app.state::<AppState>();
     if state.updating.load(Ordering::SeqCst) {
         return Err(ierr("error.busyUpdate"));
+    }
+    if state.cleaning.load(Ordering::SeqCst) {
+        return Err(ierr("error.busyCleanup"));
     }
     if state.removing.swap(true, Ordering::SeqCst) {
         return Err(ierr("error.busyRemoval"));
@@ -1605,6 +1615,7 @@ fn main() {
             remove_session: Mutex::new(None),
             removing: AtomicBool::new(false),
             updating: AtomicBool::new(false),
+            cleaning: AtomicBool::new(false),
         })
         .manage(theme::ThemeState(Mutex::new(theme::read())))
         .setup(move |app| {
@@ -1654,6 +1665,8 @@ fn main() {
             updates::list_updates,
             updates::update_app,
             updates::update_all,
+            cleanup::preview_cleanup,
+            cleanup::run_cleanup,
             preview_removal,
             remove_app,
             cancel_removal

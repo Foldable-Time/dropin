@@ -148,10 +148,23 @@
     showAllPackages: false,
     search: "",
     sort: "name",
+    selectedApps: new Set(),
+    batchTargets: [],
+    batchPreview: null,
+    batchPreviewToken: 0,
+    batchMode: "keep",
+    batchRunning: false,
+    batchDone: false,
+    batchLogs: [],
+    batchRun: null,
     updates: [],
     updatesLoaded: false,
     updatesLoading: false,
     updating: false,
+    cleanupPreview: null,
+    cleanupLoaded: false,
+    cleanupLoading: false,
+    cleanupRunning: false,
     removing: false,
     removeTarget: null,
     removePreview: null,
@@ -297,16 +310,21 @@
       screen.classList.toggle("hidden", screen.id !== `screen-${name}`);
     }
     const nav = $("mode-nav");
-    const showNav = name === "installed" || name === "updates" || name === "empty";
+    const showNav =
+      name === "installed" ||
+      name === "updates" ||
+      name === "cleanup" ||
+      name === "empty";
     nav.classList.toggle("hidden", !showNav);
     $("tab-installed").classList.toggle("active", name === "installed");
     $("tab-updates").classList.toggle("active", name === "updates");
+    $("tab-cleanup").classList.toggle("active", name === "cleanup");
     $("tab-install").classList.toggle("active", name === "empty");
     const title = document.querySelector(".win-title");
     if (title) {
       title.textContent = showNav && name !== "empty" ? "Dropin Apps" : "Dropin";
     }
-    if (name === "installed" || name === "updates") {
+    if (name === "installed" || name === "updates" || name === "cleanup") {
       document.title = "Dropin Apps";
     } else if (name === "empty") {
       document.title = "Dropin";
@@ -883,6 +901,7 @@
     state.appsLoaded = false;
     state.updatesLoaded = false;
     window.DropinUpdates?.invalidate();
+    window.DropinCleanup?.invalidate();
     invoke("ui_log", { message: "install done" }).catch(() => {});
 
     const pkg = state.pkg;
@@ -968,6 +987,13 @@
       }
       return;
     }
+    if (mode === "cleanup") {
+      showScreen("cleanup");
+      if (!state.cleanupLoaded && !state.cleanupLoading) {
+        window.DropinCleanup?.load(false);
+      }
+      return;
+    }
     if (state.installing) {
       showScreen("progress");
       return;
@@ -995,6 +1021,7 @@
       });
       state.apps = Array.isArray(apps) ? apps : [];
       state.appsLoaded = true;
+      clearSelection();
       if (refresh) toast(t("toast.refreshed"));
     } catch (error) {
       state.apps = [];
@@ -1121,6 +1148,22 @@
   function renderAppRow(app) {
     const row = el("div", "app-row");
 
+    const checkWrap = el("label", "row-check");
+    checkWrap.title = app.protected
+      ? t(app.protected_reason || "manage.protected")
+      : t("manage.select");
+    const check = document.createElement("input");
+    check.type = "checkbox";
+    check.className = "row-select";
+    check.checked = state.selectedApps.has(app.id);
+    check.disabled = app.protected;
+    check.addEventListener("click", (event) => event.stopPropagation());
+    check.addEventListener("change", (event) => {
+      event.stopPropagation();
+      toggleSelection(app, check.checked);
+    });
+    checkWrap.append(check);
+
     const iconBox = el("div", "app-icon");
     if (app.icon) {
       const img = document.createElement("img");
@@ -1171,12 +1214,388 @@
       });
     }
 
-    row.append(iconBox, main, size, button);
+    row.append(checkWrap, iconBox, main, size, button);
     row.addEventListener("click", (event) => {
-      if (event.target.closest("button")) return;
+      if (event.target.closest("button, .row-check")) return;
       openDetails(app);
     });
     return row;
+  }
+
+  function toggleSelection(app, selected) {
+    if (selected) {
+      state.selectedApps.add(app.id);
+    } else {
+      state.selectedApps.delete(app.id);
+    }
+    updateSelectionBar();
+  }
+
+  function updateSelectionBar() {
+    const count = state.selectedApps.size;
+    $("selection-bar").classList.toggle("hidden", count === 0);
+    $("selection-count").textContent = count > 0 ? tn("manage.selected", count) : "";
+    $("selection-remove").disabled = count === 0;
+  }
+
+  function clearSelection() {
+    state.selectedApps.clear();
+    for (const check of document.querySelectorAll(".row-select")) {
+      check.checked = false;
+    }
+    updateSelectionBar();
+  }
+
+  function addBatchNote(tone, iconName, text) {
+    const note = el("div", `note${tone ? ` ${tone}` : ""}`);
+    const ico = el(
+      "span",
+      `ico${tone === "warn" ? " warn" : tone === "bad" ? " error" : iconName === "check" ? " ok" : ""}`
+    );
+    ico.innerHTML = iconSvg(iconName);
+    note.append(ico, el("span", "note-text", text));
+    $("batch-notes").append(note);
+  }
+
+  function selectedAppObjects() {
+    return state.apps.filter((app) => state.selectedApps.has(app.id));
+  }
+
+  async function openBatchModal(apps) {
+    if (!apps || apps.length === 0) return;
+    if (state.installing || state.removing || state.updating) {
+      toast(t("toast.updateBusy"));
+      return;
+    }
+    state.batchTargets = apps;
+    state.batchMode = "keep";
+    state.batchPreview = null;
+    state.batchPreviewToken += 1;
+    state.batchRunning = false;
+    state.batchDone = false;
+    state.batchLogs = [];
+    state.batchRun = null;
+
+    $("batch-orb").innerHTML = iconSvg("trash");
+    $("batch-title").textContent = t("batch.title");
+    $("batch-meta").textContent = tn("batch.meta", apps.length);
+    $("batch-apps").replaceChildren();
+    for (const app of apps) {
+      $("batch-apps").append(
+        el("span", "batch-chip", app.name || app.package)
+      );
+    }
+    $("batch-notes").replaceChildren();
+    $("batch-options").classList.remove("hidden");
+    $("batch-options").querySelectorAll("input").forEach((input) => {
+      input.disabled = false;
+    });
+    $("batch-options").querySelector('input[value="keep"]').checked = true;
+    $("batch-options").querySelector('input[value="purge"]').checked = false;
+    $("batch-userdata").checked = true;
+    $("batch-autoremove").checked = false;
+    $("batch-userdata-row").classList.add("hidden");
+    $("batch-autoremove-row").classList.add("hidden");
+    $("batch-progress").classList.add("hidden");
+    $("batch-log").textContent = "";
+    $("batch-copy").classList.add("hidden");
+    $("batch-copy").disabled = true;
+    $("batch-cancel").classList.remove("hidden");
+    $("batch-cancel").disabled = false;
+    $("batch-cancel").textContent = t("action.cancel");
+    $("batch-confirm").className = "btn danger";
+    $("batch-confirm").textContent = t("remove.confirm");
+    $("batch-confirm").disabled = true;
+    $("batch-modal").classList.remove("hidden");
+
+    await refreshBatchPreview();
+  }
+
+  async function refreshBatchPreview() {
+    const apps = state.batchTargets;
+    if (!apps || apps.length === 0) return;
+    const token = ++state.batchPreviewToken;
+    const purge = state.batchMode === "purge";
+    $("batch-notes").replaceChildren();
+    addBatchNote("", "spinner", t("manage.loading"));
+    $("batch-confirm").disabled = true;
+
+    const items = new Set();
+    const userData = new Set();
+    const errors = [];
+    let running = false;
+    for (const app of apps) {
+      try {
+        const preview = await invoke("preview_removal", {
+          appId: app.id,
+          purge,
+        });
+        if (token !== state.batchPreviewToken) return;
+        for (const item of preview.items || []) items.add(item);
+        for (const path of preview.user_data || app.user_data || []) {
+          userData.add(path);
+        }
+        if (preview.running) running = true;
+        if (preview.error) {
+          errors.push(`${app.name}: ${localize(preview.error)}`);
+        }
+      } catch (error) {
+        if (token !== state.batchPreviewToken) return;
+        errors.push(`${app.name}: ${localize(String(error))}`);
+      }
+    }
+    if (token !== state.batchPreviewToken) return;
+    const selectedNames = new Set(apps.map((app) => app.package));
+    state.batchPreview = {
+      items: [...items].filter((name) => !selectedNames.has(name)),
+      user_data: [...userData],
+      errors,
+      running,
+    };
+    renderBatchPreview();
+  }
+
+  function renderBatchPreview() {
+    const preview = state.batchPreview;
+    const apps = state.batchTargets;
+    if (!preview || !apps || apps.length === 0) return;
+    const purge = state.batchMode === "purge";
+    const hasApt = apps.some((app) => app.source === "apt");
+    $("batch-notes").replaceChildren();
+
+    if (preview.errors.length > 0) {
+      addBatchNote(
+        "warn",
+        "warn",
+        t("batch.previewErrors", { errors: preview.errors.join(t("list.separator")) })
+      );
+    }
+    if (preview.running) {
+      addBatchNote("warn", "warn", t("batch.running"));
+    }
+    if (preview.items.length > 1) {
+      const names = preview.items.slice(0, 10).join(t("list.separator"));
+      const suffix = preview.items.length > 10 ? " …" : "";
+      addBatchNote(
+        "warn",
+        "warn",
+        tn("remove.itemsWarning", preview.items.length, {
+          packages: names + suffix,
+        })
+      );
+    }
+    if (purge) {
+      if (preview.user_data.length > 0) {
+        addBatchNote(
+          "",
+          $("batch-userdata").checked ? "warn" : "info",
+          $("batch-userdata").checked
+            ? t("batch.userDataCount", { n: preview.user_data.length })
+            : t("remove.userDataKept")
+        );
+      } else {
+        addBatchNote("", "info", t("remove.noUserData"));
+      }
+    }
+
+    $("batch-userdata-row").classList.toggle(
+      "hidden",
+      !purge || preview.user_data.length === 0
+    );
+    $("batch-autoremove-row").classList.toggle("hidden", !hasApt);
+    $("batch-confirm").textContent = purge
+      ? t("remove.confirmPurge")
+      : t("remove.confirm");
+    $("batch-confirm").className = "btn danger";
+    $("batch-confirm").disabled = state.batchRunning || state.batchDone;
+  }
+
+  function appendBatchLog(line) {
+    if (typeof line !== "string" || !line) return;
+    state.batchLogs.push(line);
+    if (state.batchLogs.length > 500) {
+      state.batchLogs.splice(0, state.batchLogs.length - 500);
+    }
+    $("batch-log").textContent = state.batchLogs.join("\n");
+    $("batch-log").scrollTop = $("batch-log").scrollHeight;
+    $("batch-copy").classList.remove("hidden");
+    $("batch-copy").disabled = false;
+  }
+
+  function startBatchRemove() {
+    if (!state.batchTargets.length || state.batchRunning || state.batchDone) return;
+    const purge = state.batchMode === "purge";
+    state.batchRunning = true;
+    state.batchLogs = [];
+    state.batchRun = {
+      apps: state.batchTargets,
+      index: 0,
+      purge,
+      deleteUserData: purge && $("batch-userdata").checked,
+      autoremove:
+        state.batchTargets.some((app) => app.source === "apt") &&
+        $("batch-autoremove").checked,
+      resolver: null,
+    };
+    $("batch-options").querySelectorAll("input").forEach((input) => {
+      input.disabled = true;
+    });
+    $("batch-userdata").disabled = true;
+    $("batch-autoremove").disabled = true;
+    $("batch-progress").classList.remove("hidden");
+    $("batch-bar").classList.remove("indeterminate");
+    $("batch-bar").style.width = "0%";
+    $("batch-copy").classList.add("hidden");
+    $("batch-copy").disabled = true;
+    $("batch-cancel").disabled = true;
+    $("batch-cancel").textContent = t("progress.cannotCancel");
+    $("batch-confirm").disabled = true;
+    $("batch-confirm").textContent = t("batch.removingNow");
+    runNextBatchApp();
+  }
+
+  function runNextBatchApp() {
+    const run = state.batchRun;
+    if (!run) return;
+    if (run.index >= run.apps.length) {
+      finishBatchRemove(false);
+      return;
+    }
+    const app = run.apps[run.index];
+    $("batch-meta").textContent = t("batch.removing", {
+      name: app.name || app.package,
+      index: run.index + 1,
+      total: run.apps.length,
+    });
+    appendBatchLog(
+      t("batch.removing", {
+        name: app.name || app.package,
+        index: run.index + 1,
+        total: run.apps.length,
+      })
+    );
+    run.resolver = (ok, event) => {
+      if (state.batchRun !== run) return;
+      run.resolver = null;
+      if (!ok) {
+        finishBatchRemove(true, event);
+        return;
+      }
+      run.index += 1;
+      runNextBatchApp();
+    };
+    invoke("remove_app", {
+      appId: app.id,
+      purge: run.purge,
+      deleteUserData: run.deleteUserData,
+      autoremove: run.autoremove,
+    }).catch((error) => {
+      if (run.resolver) run.resolver(false, { message: String(error) });
+    });
+  }
+
+  function handleBatchRemoveEvent(event) {
+    const run = state.batchRun;
+    if (!run || !event || !event.event) return;
+    switch (event.event) {
+      case "progress": {
+        const percent = Math.max(0, Math.min(100, Number(event.percent) || 0));
+        $("batch-bar").classList.remove("indeterminate");
+        $("batch-bar").style.width = `${percent}%`;
+        break;
+      }
+      case "log":
+        appendBatchLog(event.line || "");
+        break;
+      case "done":
+        if (run.resolver) run.resolver(true, event);
+        break;
+      case "error":
+        if (run.resolver) run.resolver(false, event);
+        else finishBatchRemove(true, event);
+        break;
+      case "cancelled":
+        if (run.resolver) {
+          run.resolver(false, { message: t("progress.cancelled") });
+        }
+        break;
+      case "cancel_too_late":
+        appendBatchLog(t("progress.tooLate"));
+        toast(t("progress.tooLateToast"));
+        break;
+      default:
+        break;
+    }
+  }
+
+  function finishBatchRemove(error, event) {
+    const run = state.batchRun;
+    const total = run ? run.apps.length : state.batchTargets.length;
+    state.batchRunning = false;
+    state.batchRun = null;
+    state.batchDone = true;
+    $("batch-bar").classList.remove("indeterminate");
+    $("batch-bar").style.width = error ? "0%" : "100%";
+    $("batch-cancel").classList.add("hidden");
+    $("batch-confirm").classList.remove("hidden");
+    $("batch-confirm").disabled = false;
+    $("batch-options").classList.add("hidden");
+    $("batch-userdata-row").classList.add("hidden");
+    $("batch-autoremove-row").classList.add("hidden");
+    $("batch-copy").classList.toggle("hidden", state.batchLogs.length === 0);
+    $("batch-copy").disabled = state.batchLogs.length === 0;
+
+    clearSelection();
+    state.appsLoaded = false;
+    state.updatesLoaded = false;
+    window.DropinUpdates?.invalidate();
+    window.DropinCleanup?.invalidate();
+    loadInstalled(false);
+
+    if (error) {
+      addBatchNote(
+        "bad",
+        "error",
+        `${t("batch.failed")}: ${localize(String(event?.message || t("error.unknown")))}`
+      );
+      $("batch-confirm").textContent = t("action.close");
+      $("batch-confirm").className = "btn ghost";
+      toast(t("batch.failed"));
+    } else {
+      addBatchNote("", "check", t("batch.done", { n: total }));
+      $("batch-confirm").textContent = t("action.finish");
+      $("batch-confirm").className = "btn primary";
+      toast(t("batch.done", { n: total }));
+    }
+  }
+
+  function closeBatchModal() {
+    if (state.batchRunning) return;
+    $("batch-modal").classList.add("hidden");
+    state.batchTargets = [];
+    state.batchPreview = null;
+    state.batchDone = false;
+    state.batchLogs = [];
+  }
+
+  async function copyBatchLog() {
+    const text = state.batchLogs.join("\n");
+    if (!text) return;
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(text);
+      } else {
+        const area = document.createElement("textarea");
+        area.value = text;
+        document.body.append(area);
+        area.select();
+        document.execCommand("copy");
+        area.remove();
+      }
+      toast(t("update.copied"));
+    } catch (error) {
+      toast(t("update.copyFailed"));
+    }
   }
 
   function detailRow(label, value, mono) {
@@ -1422,6 +1841,9 @@
     if (preview.error) {
       addRemoveNote("bad", "error", `${t("remove.failed")}: ${preview.error}`);
     } else {
+      if (preview.running) {
+        addRemoveNote("warn", "warn", t("remove.running"));
+      }
       const count = Array.isArray(preview.items) ? preview.items.length : 0;
       if (count > 1) {
         const names = preview.items.slice(0, 10).join(t("list.separator"));
@@ -1592,11 +2014,16 @@
       state.appsLoaded = false;
       state.updatesLoaded = false;
       window.DropinUpdates?.invalidate();
+      window.DropinCleanup?.invalidate();
       loadInstalled(false);
     }
   }
 
   function handleRemoveEvent(event) {
+    if (state.batchRun) {
+      handleBatchRemoveEvent(event);
+      return;
+    }
     if (!event || !event.event) return;
     switch (event.event) {
       case "started":
@@ -1653,6 +2080,7 @@
 
   $("tab-installed").addEventListener("click", () => switchMode("installed"));
   $("tab-updates").addEventListener("click", () => switchMode("updates"));
+  $("tab-cleanup").addEventListener("click", () => switchMode("cleanup"));
   $("tab-install").addEventListener("click", () => switchMode("install"));
 
   let searchTimer = null;
@@ -1689,6 +2117,39 @@
     const list = $("manage-list");
     if (list.scrollTop + list.clientHeight >= list.scrollHeight - 320) {
       appendAppChunk();
+    }
+  });
+
+  $("selection-clear").addEventListener("click", clearSelection);
+  $("selection-remove").addEventListener("click", () => {
+    const apps = selectedAppObjects();
+    if (apps.length === 0) {
+      clearSelection();
+      return;
+    }
+    openBatchModal(apps);
+  });
+
+  for (const input of document.querySelectorAll('input[name="batch-mode"]')) {
+    input.addEventListener("change", () => {
+      state.batchMode = input.value === "purge" ? "purge" : "keep";
+      refreshBatchPreview();
+    });
+  }
+  $("batch-userdata").addEventListener("change", renderBatchPreview);
+  $("batch-cancel").addEventListener("click", closeBatchModal);
+  $("batch-copy").addEventListener("click", copyBatchLog);
+  $("batch-confirm").addEventListener("click", () => {
+    if (state.batchRunning) return;
+    if (state.batchDone) {
+      closeBatchModal();
+      return;
+    }
+    startBatchRemove();
+  });
+  $("batch-modal").addEventListener("click", (event) => {
+    if (event.target.id === "batch-modal" && !state.batchRunning) {
+      closeBatchModal();
     }
   });
 
@@ -1878,6 +2339,7 @@
     if (event.key === "Escape") {
       closeLauncherModal();
       closeDetailsModal();
+      closeBatchModal();
       if (!state.removing && !$("remove-modal").classList.contains("hidden")) {
         resetRemoveModal();
       }
@@ -2108,6 +2570,9 @@
     } catch (error) {
       manageMode = false;
     }
+    invoke("ui_log", {
+      message: `manageMode=${manageMode} flags=${JSON.stringify(flags)}`,
+    }).catch(() => {});
     if (manageMode) {
       if (flags.manageAll) {
         state.showAllPackages = true;
@@ -2118,6 +2583,26 @@
       window.DropinUpdates?.load(false);
       if (flags.manageUpdates) {
         switchMode("updates");
+      }
+      if (flags.manageCleanup) {
+        switchMode("cleanup");
+      }
+      if (flags.manageBatch) {
+        const wanted = String(flags.manageBatch)
+          .split(",")
+          .map((value) => value.trim())
+          .filter(Boolean);
+        const apps = state.apps.filter(
+          (item) =>
+            wanted.includes(item.id) ||
+            wanted.includes(item.package) ||
+            wanted.includes(item.name)
+        );
+        if (apps.length > 0) {
+          for (const app of apps) state.selectedApps.add(app.id);
+          updateSelectionBar();
+          await openBatchModal(apps);
+        }
       }
       if (flags.manageDetails) {
         const app = state.apps.find(
@@ -2172,6 +2657,7 @@
     loadInstalled,
   };
   window.DropinUpdates?.init(window.DropinApp);
+  window.DropinCleanup?.init(window.DropinApp);
 
   init();
 })();
