@@ -17,8 +17,10 @@
   </a>
   <img alt="Platform" src="https://img.shields.io/badge/platform-Linux-2ea44f?style=flat-square">
   <img alt="Desktop" src="https://img.shields.io/badge/desktop-Cutefish-4f9cf7?style=flat-square">
+  <img alt="Packages" src="https://img.shields.io/badge/packages-deb%20%7C%20rpm%20%7C%20AppImage-2ea44f?style=flat-square">
   <img alt="Rust" src="https://img.shields.io/badge/Rust-000000?style=flat-square&logo=rust&logoColor=white">
   <img alt="Tauri" src="https://img.shields.io/badge/Tauri-24C8DB?style=flat-square&logo=tauri&logoColor=white">
+  <img alt="Stars" src="https://img.shields.io/github/stars/jiehua1995/dropin?style=flat-square">
 </p>
 
 ## 安装
@@ -52,6 +54,29 @@ cargo build -p dropin -p dropin-helper
 `dev-install.sh` 会安装 `dropin-helper`、桌面入口、MIME 关联和 polkit policy，并把 Dropin 设为软件包的默认打开方式。
 
 源码构建、打包和调试的完整说明见 [docs/TECHNICAL.md](docs/TECHNICAL.md)。
+
+### 其他发布格式
+
+RPM（Fedora / openSUSE）：
+
+```sh
+wget https://github.com/jiehua1995/dropin/releases/download/v0.1.0/dropin-0.1.0-1.x86_64.rpm
+sudo dnf install ./dropin-0.1.0-1.x86_64.rpm
+# openSUSE:
+# sudo zypper install ./dropin-0.1.0-1.x86_64.rpm
+```
+
+AppImage（便携版）：
+
+```sh
+wget https://github.com/jiehua1995/dropin/releases/download/v0.1.0/Dropin-0.1.0-x86_64.AppImage
+chmod +x ./Dropin-0.1.0-x86_64.AppImage
+./Dropin-0.1.0-x86_64.AppImage
+```
+
+> AppImage 只包含 Dropin 本体；系统级安装 / 卸载仍然需要 deb 或 rpm 安装的 `dropin-helper` 和 polkit policy。用户级 AppImage / Flatpak 管理不需要 root。
+
+Flatpak 版本暂不发布：Dropin 需要调用宿主机的 `apt` / `dpkg` / `pkexec`，Flatpak 沙箱默认无法访问这些接口。原因和后续方案见 [docs/TECHNICAL.md](docs/TECHNICAL.md#flatpak)。
 
 ## 使用
 

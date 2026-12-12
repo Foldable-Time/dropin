@@ -12,8 +12,9 @@ crates/dropin-cli       dropinctl，命令行调试工具
 app/src-tauri           Tauri 壳：命令、提权、事件、主题、AppImage / launcher
 app/ui                  前端（原生 HTML/CSS/JS，无需 Node）
 data/                   desktop、MIME、polkit policy
-packaging/              .deb 打包脚本与默认关联
-docs/                   开发文档
+packaging/              deb / rpm / AppImage 打包脚本
+docs/                   开发文档和 release notes
+assets/                 README 图标等发布素材
 ```
 
 职责边界：
@@ -203,9 +204,38 @@ cargo test -p dropin-core -p dropin-manage
 
 ## 9. 打包
 
+一次构建 deb / rpm / AppImage：
+
+```sh
+./packaging/build-all.sh
+```
+
+也可以分别构建：
+
 ```sh
 cargo build --release -p dropin -p dropin-helper --features custom-protocol
-./packaging/build-deb.sh
+./packaging/build-deb.sh        # Debian/Ubuntu
+./packaging/build-rpm.sh        # 需要 rpmbuild
+./packaging/build-appimage.sh   # 自动下载 appimagetool
+```
+
+- `build-rpm.sh` 在 Debian/Ubuntu 上安装 `rpm` 包即可使用 `rpmbuild`，不要求宿主是 Fedora。
+- `build-appimage.sh` 只打包 Dropin 本体；系统级操作仍需要 deb/rpm 安装的 helper。
+- `build-all.sh` 会在 `dist/` 生成 `SHA256SUMS`。
+- Flatpak 暂不构建，原因见“已知限制”里的 Flatpak 小节。
+
+构建产物：
+
+```text
+dist/dropin_0.1.0_amd64.deb
+dist/dropin-0.1.0-1.x86_64.rpm
+dist/Dropin-0.1.0-x86_64.AppImage
+dist/SHA256SUMS
+```
+
+deb 安装：
+
+```sh
 sudo apt install --reinstall ./dist/dropin_0.1.0_amd64.deb
 ```
 
@@ -242,6 +272,18 @@ sudo apt install --reinstall ./dist/dropin_0.1.0_amd64.deb
 - 暂无升级 / 历史记录 / 批量卸载。
 - AppImage 的自定义启动器如果包未安装，会指向当前源文件路径。
 - “彻底清除”对 APT 包只会删除检测到的常见用户目录；自定义路径仍可能残留。
+
+### Flatpak
+
+Dropin 是系统包管理器的前端：它需要调用宿主机的 `apt` / `dpkg` / `pkexec`，并读取 `/var/lib/dpkg`、`/usr/share/applications`、`/usr/share/icons` 等宿主机路径。Flatpak 沙箱默认隔离这些资源，直接打包出来的 Flatpak 只能启动界面，无法真正管理系统软件。
+
+要做成可用的 Flatpak 版本，至少需要：
+
+- 用 `flatpak-spawn --host` 执行宿主机命令
+- 把宿主机的 `/usr`、`/var/lib/dpkg`、图标和 desktop 目录映射到 `/run/host`
+- 处理 `pkexec`、polkit 和 Unix socket 的跨沙箱问题
+
+因此 v0.1.0 先发布 deb / rpm / AppImage；Flatpak 版本留到后续单独改造。
 
 ## 12. 第三方资源
 
