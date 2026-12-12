@@ -1,189 +1,193 @@
-# Dropin 技术文档
+# Dropin Technical Documentation
 
-本文档面向开发和维护，记录 Dropin 的内部结构、安装 / 卸载流程、安全边界和打包方式。普通使用说明见仓库根目录的 [README](../README.md)。
+This document is for development and maintenance. It covers the internal structure, install/uninstall flows, security boundaries, and packaging. For end-user instructions, see the [README](../README.md).
 
-## 1. 项目结构
+## 1. Project Layout
 
+```text
+crates/dropin-core      format detection + metadata extraction (pure Rust, no UI, no root)
+crates/dropin-manage    installed-software discovery, removal preview, icons, user-data cleanup
+crates/dropin-helper    the only process that runs as root
+crates/dropin-cli       dropinctl, a command-line debugging tool
+app/src-tauri           Tauri shell: commands, privilege escalation, events, theme, AppImage/launcher
+app/ui                  frontend (plain HTML/CSS/JS, no Node required)
+data/                   desktop entries, MIME, polkit policy
+packaging/              deb / rpm / AppImage packaging scripts
+docs/                   technical documentation and release notes
+assets/                 README icon and screenshots
 ```
-crates/dropin-core      格式识别 + 元数据提取（纯 Rust，无 UI、无 root）
-crates/dropin-manage    已安装软件枚举、卸载模拟、图标与用户数据清理
-crates/dropin-helper    唯一以 root 运行的进程
-crates/dropin-cli       dropinctl，命令行调试工具
-app/src-tauri           Tauri 壳：命令、提权、事件、主题、AppImage / launcher
-app/ui                  前端（原生 HTML/CSS/JS，无需 Node）
-data/                   desktop、MIME、polkit policy
-packaging/              deb / rpm / AppImage 打包脚本
-docs/                   开发文档和 release notes
-assets/                 README 图标等发布素材
-```
 
-职责边界：
+Responsibilities:
 
-- `dropin-core` 只读文件、解析包格式，不调用包管理器，不需要 root。
-- `dropin-manage` 只读取已安装状态、模拟卸载、清理用户目录；需要 root 的操作全部交给 helper。
-- `dropin-helper` 是唯一以 root 身份运行的二进制，通过 `pkexec` 启动，用 Unix socket 向界面发送 NDJSON 事件。
-- `app/src-tauri` 负责编排流程、创建 socket、转发事件、探测主题和窗口装饰。
-- `app/ui` 是纯前端，不使用 Node 构建。
+- `dropin-core` only reads files and parses package formats. It does not call package managers and does not need root.
+- `dropin-manage` reads installed state, simulates removals, and cleans user directories. Anything that needs root is delegated to the helper.
+- `dropin-helper` is the only root binary. It is launched by `pkexec` and sends NDJSON events to the UI over a Unix socket.
+- `app/src-tauri` orchestrates flows, creates sockets, forwards events, and detects theme/window decorations.
+- `app/ui` is a plain frontend with no Node build step.
 
-## 2. 支持的格式与渠道
+## 2. Supported Formats and Channels
 
-### 安装
+### Install
 
-| 格式 | 元数据 | 安装方式 |
+| Format | Metadata | Installer |
 |---|---|---|
-| deb | `ar` + `tar`（纯 Rust） | `apt-get install ./x.deb` |
-| AppImage | ELF + SquashFS（`backhand`，不执行包内代码） | 复制到 `~/.local/bin` + 生成 launcher |
+| deb | `ar` + `tar` (pure Rust) | `apt-get install ./x.deb` |
+| AppImage | ELF + SquashFS (`backhand`, package code is not executed) | copy to `~/.local/bin` + generate launcher |
 | rpm | `rpm -qp` / `rpm --checksig` | `dnf` / `zypper` / `rpm` |
 | Arch | `pacman -Qip` | `pacman -U` |
 
-- Debian / Ubuntu 先用 `apt-get -s` 模拟依赖，再执行安装。
-- rpm 优先 `dnf`，其次 `zypper`，最后 `rpm -Uvh`。
-- AppImage 完全在用户态安装，不调用 helper。
+- Debian/Ubuntu first run `apt-get -s` to preview dependencies, then install.
+- rpm prefers `dnf`, then `zypper`, then `rpm -Uvh`.
+- AppImage installs entirely in user space and does not call the helper.
 
-### 管理 / 卸载
+### Manage / uninstall
 
-| 来源 | 枚举方式 | 根权限 |
+| Source | Discovery | Root required |
 |---|---|---|
-| APT / dpkg | `dpkg-query` + `/var/lib/dpkg/info/*.list` 中的 `.desktop` | 是 |
-| Flatpak system | `flatpak list --app` | 是 |
-| Flatpak user | `flatpak list --app` | 否 |
-| Snap | `snap list` | 是 |
-| AppImage | `~/.local/share/applications` 中 `X-Dropin-Installed=true` 的条目 | 否 |
+| APT / dpkg | `dpkg-query` + `.desktop` files from `/var/lib/dpkg/info/*.list` | yes |
+| Flatpak system | `flatpak list --app` | yes |
+| Flatpak user | `flatpak list --app` | no |
+| Snap | `snap list` | yes |
+| AppImage | entries in `~/.local/share/applications` with `X-Dropin-Installed=true` | no |
 
-## 3. 已安装软件管理器
+## 3. Installed Software Manager
 
-### 3.1 列表范围
+### 3.1 List scope
 
-默认只列出有可见 `.desktop` 入口的 APT 应用、所有 Flatpak / Snap 应用，以及 Dropin 安装的 AppImage。
+By default, Dropin lists:
 
-打开“显示全部软件包”后，会额外列出没有桌面入口的 APT 包和 Snap base，包括库、字体、内核等。
+- APT packages with a visible `.desktop` entry
+- all Flatpak and Snap applications
+- AppImages installed by Dropin
 
-前端支持：
+Enabling **Show all packages** also lists APT packages and Snap bases without desktop entries, including libraries, fonts, and kernels.
 
-- 来源筛选：All / APT / Flatpak / Snap / AppImage
-- 搜索：应用名、包名、描述、desktop ID、来源、section
-- 默认按名称排序
+Frontend features:
 
-### 3.2 APT 应用映射
+- source filters: All / APT / Flatpak / Snap / AppImage
+- search by app name, package name, description, desktop ID, origin, or section
+- name sorting by default
 
-1. `dpkg-query -W` 读取所有已安装二进制包的版本、大小、优先级、Essential 等字段。
-2. 扫描 `/var/lib/dpkg/info/*.list`，找出每个包安装的 `.desktop` 文件。
-3. 只保留 `Type=Application`、非 `NoDisplay` / `Hidden`、且 `OnlyShowIn` 匹配当前桌面的条目。
-4. 同一个包有多个 `.desktop` 时，用名称 / 包名 / 摘要匹配度选一个主入口。
-5. 没有可见桌面入口的包只在“显示全部软件包”中出现。
+### 3.2 APT application mapping
 
-### 3.3 图标解析
+1. `dpkg-query -W` reads installed binary packages with version, size, priority, and Essential fields.
+2. Dropin scans `/var/lib/dpkg/info/*.list` to find `.desktop` files installed by each package.
+3. Only `Type=Application`, non-`NoDisplay`, non-`Hidden`, and `OnlyShowIn`-matching entries are kept.
+4. When a package ships multiple `.desktop` files, the best match is chosen using name, package name, and summary.
+5. Packages without a visible desktop entry only appear in the all-packages view.
 
-- 图标名称会被解析为 data URL，前端 `<img>` 直接显示。
-- 索引会扫描 `/usr/share/icons`、`~/.local/share/icons`、Flatpak / Snap 导出目录和 `/usr/share/pixmaps`。
-- 支持 PNG / SVG / JPEG / WebP；XPM 跳过并使用字母占位。
-- 图标主题里大量使用符号链接，索引允许链接到文件，但不递归链接目录。
-- 索引按进程缓存，刷新列表时可使缓存失效。
+### 3.3 Icons
 
-### 3.4 受保护项
+- Icon names are resolved to data URLs so the frontend can place them directly in `<img>`.
+- The index scans `/usr/share/icons`, `~/.local/share/icons`, Flatpak/Snap export directories, and `/usr/share/pixmaps`.
+- PNG, SVG, JPEG, and WebP are supported; XPM is skipped and falls back to a letter.
+- Icon themes use many symlinks. The index follows file symlinks but does not recurse into symlinked directories.
+- The index is cached per process and can be invalidated on refresh.
 
-以下包会显示锁标志，卸载按钮禁用：
+### 3.4 Protected packages
+
+The following packages show a lock badge and cannot be removed from the UI:
 
 - `Essential: yes`
-- `Priority: required` 或 `important`
-- Cutefish 核心组件：`cutefish-core`、`cutefish-compositor`、`cutefish-desktop`、`cutefish-toolkit`、`cutefish-framework`
-- Dropin 自身：`dropin`、`dropin-manager`、`dropin-helper`
-- Snap 的 `snapd`、`bare`、`core*`
+- `Priority: required` or `important`
+- Cutefish core components: `cutefish-core`, `cutefish-compositor`, `cutefish-desktop`, `cutefish-toolkit`, `cutefish-framework`
+- Dropin itself: `dropin`, `dropin-manager`, `dropin-helper`
+- Snap system packages: `snapd`, `bare`, `core*`
 
-### 3.5 卸载流程
+### 3.5 Removal flow
 
-1. 前端打开卸载弹窗，调用 `preview_removal`。
-2. APT 运行 `apt-get remove -s` 或 `apt-get purge -s`，解析 `Remv` / `Purg` 行。
-3. 如果会连带移除其他包，弹窗里列出这些包。
-4. 用户选择“保留设置”或“彻底清除”。
-5. 需要 root 的渠道通过 `pkexec` 启动 helper；用户态渠道直接执行。
-6. helper 通过 socket 发送 `started` / `progress` / `log` / `done` / `error` 事件。
-7. 卸载成功后，用户态进程按需清理用户数据，前端刷新列表。
+1. The frontend opens the uninstall dialog and calls `preview_removal`.
+2. APT runs `apt-get remove -s` or `apt-get purge -s` and parses `Remv` / `Purg` lines.
+3. If additional packages would be removed, the dialog lists them.
+4. The user chooses **Keep settings** or **Purge everything**.
+5. Root-required sources are handled via `pkexec` and the helper; user-level sources run directly.
+6. The helper sends `started`, `progress`, `log`, `done`, and `error` events over the socket.
+7. After a successful removal, user-level cleanup runs as needed and the frontend refreshes the list.
 
-卸载语义：
+Removal semantics:
 
-| 来源 | 保留设置 | 彻底清除 |
+| Source | Keep settings | Purge everything |
 |---|---|---|
-| APT | `apt-get remove`，保留 `/etc` conffile | `apt-get purge`，可选 `apt autoremove` |
-| Flatpak | 卸载应用，保留 `~/.var/app/<id>` | 额外删除当前用户的数据目录 |
-| Snap | `snap remove` | `snap remove --purge`，并清理 `~/snap/<name>` |
-| AppImage | 删除 launcher / 图标 / 可执行文件 | 额外删除 `~/.config`、`~/.cache` 等已知目录 |
+| APT | `apt-get remove`, keep `/etc` conffiles | `apt-get purge`, optionally `apt autoremove` |
+| Flatpak | uninstall app, keep `~/.var/app/<id>` | also delete the current user's data directory |
+| Snap | `snap remove` | `snap remove --purge`, also clean `~/snap/<name>` |
+| AppImage | remove launcher / icon / executable | also remove known `~/.config`, `~/.cache`, etc. |
 
-### 3.6 用户数据清理
+### 3.6 User data cleanup
 
-- 只考虑 `$HOME` 下固定基础目录中的路径：`.config`、`.local`、`.cache`、`.var`、`snap`。
-- 只删除 `$HOME/<base>/<name>` 这一层，不会删除 `~/.config` 等基础目录本身。
-- 不跟随符号链接；遇到符号链接只删除链接本身。
-- 删除前校验路径必须是绝对路径、位于 `$HOME` 下、且不包含 `..`。
-- APT 包的用户目录通过包名、desktop ID、Exec 文件名等候选推导；自定义路径仍可能残留。
+- Only paths under fixed base directories in `$HOME` are considered: `.config`, `.local`, `.cache`, `.var`, `snap`.
+- Only `$HOME/<base>/<name>` is removed; base directories such as `~/.config` are never removed.
+- Symlinks are not followed; only the link itself is removed.
+- Before removal, paths must be absolute, under `$HOME`, and must not contain `..`.
+- APT user directories are inferred from package name, desktop ID, and Exec filename. Custom paths may remain.
 
-## 4. 安全
+## 4. Security
 
-- **polkit**：`pkexec` 通过 `org.freedesktop.policykit.exec.path` 注解匹配自定义 action，认证框显示 Dropin 的说明和图标。
-- **socket**：helper 只接受位于调用者 `XDG_RUNTIME_DIR` 下、所有者为调用者的 socket。
-- **参数校验**：helper 对 APT 包名、Flatpak app ID、Snap 名称做字符白名单校验，并确认目标确实已安装。
-- **签名**：
-  - rpm：调用 `rpm --checksig`，失败或缺公钥时给出警告。
-  - deb：如果系统装了 `debsig-verify` 则调用，失败时警告（Debian 本地包本身通常不带签名）。
-  - AppImage：明确提示“不经过系统包管理器校验”。
-- **conffile**：安装预览页可以选择“保留现有配置 / 使用软件包的新配置”，对应 `--force-confold` / `--force-confnew`。
+- **polkit**: `pkexec` matches a custom action via `org.freedesktop.policykit.exec.path`, so the authentication dialog shows Dropin's description and icon.
+- **Socket**: the helper only accepts a socket under the caller's `XDG_RUNTIME_DIR`, owned by the caller.
+- **Argument validation**: the helper validates APT package names, Flatpak app IDs, and Snap names against a character whitelist and verifies the target is installed.
+- **Signatures**:
+  - rpm: `rpm --checksig` is called; missing public keys or failed checks produce a warning.
+  - deb: `debsig-verify` is called when available; failures produce a warning (local Debian packages usually are not signed).
+  - AppImage: the UI explicitly warns that the system package manager does not verify it.
+- **conffile**: the install preview can choose "keep existing configuration" or "use the package's new configuration", mapped to `--force-confold` / `--force-confnew`.
 
-## 5. 窗口装饰与主题
+## 5. Window Decorations and Theme
 
-### 5.1 窗口装饰
+### 5.1 Window decorations
 
-- **Cutefish**：自绘标题栏，红黄绿三色按钮，图标常显。
-- **GNOME / KDE（Plasma）**：窗口创建时直接使用系统原生装饰，标题栏和按钮完全交给桌面主题。
-- 按钮的左右位置和顺序读取 GTK / GNOME / KDE 的设置。
-- 可用 `DROPIN_FORCE_NATIVE=1` 在 Cutefish 上验证原生装饰模式。
+- **Cutefish**: custom title bar with red/yellow/green traffic lights and always-visible icons.
+- **GNOME / KDE Plasma**: use the system's native decorations; title bar and buttons are fully controlled by the desktop theme.
+- Button side and order are read from GTK / GNOME / KDE settings.
+- `DROPIN_FORCE_NATIVE=1` forces native decorations on Cutefish for testing.
 
-### 5.2 主题
+### 5.2 Theme
 
-颜色来源按优先级回退：
+Colors fall back in this order:
 
-1. `xdg-desktop-portal` 的 `org.freedesktop.appearance`（color-scheme / accent-color）
+1. `xdg-desktop-portal` `org.freedesktop.appearance` (color-scheme / accent-color)
 2. `gsettings org.gnome.desktop.interface`
-3. KDE 的 `~/.config/kdeglobals`
+3. KDE `~/.config/kdeglobals`
 
-## 6. 启动器
+## 6. Launchers
 
-- **AppImage**：安装时自动生成应用菜单入口和桌面快捷方式的素材（图标 + `.desktop`）。
-- **所有格式**：预览页和完成页都有“创建启动器 / 创建桌面图标”，可自定义名称、命令、分类、是否终端运行、是否在桌面创建快捷方式。
-- **启动器检测**：如果没有自带 `.desktop`，预览页会提示可以手动创建；如果已存在系统级或用户级启动器，默认不重复创建，勾选“覆盖/自定义”后才会在用户目录生成同名覆盖项。
-- 用户级写入 `~/.local/share/applications`、`~/.local/share/icons/hicolor` 和桌面目录，并刷新缓存。
-- 安装完成后停留在结果页：点“完成”退出 Dropin，点“查看日志”只展开日志，不会退回主界面。
+- **AppImage**: installation generates menu entry and desktop shortcut assets (icon + `.desktop`).
+- **All formats**: the preview and result pages offer "Create launcher / Create desktop icon" with custom name, command, categories, terminal behavior, and desktop shortcut options.
+- **Launcher detection**: if the package has no `.desktop`, the preview suggests creating one. If a system-level or user-level launcher already exists, Dropin does not duplicate it by default; the user must opt in to override it in the user directory.
+- User-level files are written to `~/.local/share/applications`, `~/.local/share/icons/hicolor`, and the desktop directory, then caches are refreshed.
+- After installation, Dropin stays on the result page. "Done" exits Dropin; "View log" only expands the log.
 
-## 7. 多语言
+## 7. Internationalization
 
-界面语言跟随系统，优先读取 **systemd 会话环境**（`systemctl --user show-environment`），再回退到 `LC_ALL` / `LC_MESSAGES` / `LANG`，默认英语：
+The UI follows the system language. It prefers the **systemd session environment** (`systemctl --user show-environment`), then falls back to `LC_ALL` / `LC_MESSAGES` / `LANG`, defaulting to English:
 
-- English（默认）
-- 简体中文（`zh_CN`）
-- 繁體中文（`zh_TW` / `zh_HK`）
-- Deutsch（`de_*`）
-- 한국어（`ko_*`）
+- English (default)
+- Simplified Chinese (`zh_CN`)
+- Traditional Chinese (`zh_TW` / `zh_HK`)
+- German (`de_*`)
+- Korean (`ko_*`)
 
-调试时可用 `DROPIN_LANG=zh-CN|zh-TW|de|ko|en` 覆盖。后端（core / manage / helper）的提示与警告也通过同一套 key 由前端翻译；apt/dnf 自身的输出保持原文。
+For debugging, override with `DROPIN_LANG=zh-CN|zh-TW|de|ko|en`. Backend messages from core / manage / helper use the same key set and are translated by the frontend; apt/dnf output stays in its original language.
 
-> polkit 认证代理会缓存登录时的 locale。如果切换系统语言后认证框仍显示旧语言，请重新登录，或重启 `cutefish-polkit-agent`（KDE/GNOME 对应各自的 agent）。
+> The polkit agent caches the locale from login. If the authentication dialog still uses the old language after a system language change, log out and back in, or restart `cutefish-polkit-agent` (or the corresponding KDE/GNOME agent).
 
-## 8. 构建与调试
+## 8. Building and Debugging
 
-安装构建依赖：
+Install build dependencies:
 
 ```sh
 sudo apt install build-essential pkg-config libwebkit2gtk-4.1-dev \
   libxdo-dev libssl-dev librsvg2-dev liblzma-dev
 ```
 
-构建并安装开发版本：
+Build and install a development version:
 
 ```sh
 cargo build -p dropin -p dropin-helper
-./dev-install.sh --default     # 安装 helper / desktop / MIME / polkit，并设为默认
+./dev-install.sh --default     # install helper / desktop / MIME / polkit, set as default
 ```
 
-直接调试：
+Direct debugging:
 
 ```sh
 ./target/debug/dropin foo.deb
@@ -191,40 +195,39 @@ cargo build -p dropin -p dropin-helper
 ./target/debug/dropin TestApp-x86_64.AppImage
 cargo run -p dropin-cli -- inspect foo.deb
 cargo run -p dropin-cli -- simulate foo.deb
-cargo run -p dropin-cli -- list          # 只列应用
-cargo run -p dropin-cli -- list --all    # 列全部软件包
+cargo run -p dropin-cli -- list          # apps only
+cargo run -p dropin-cli -- list --all    # all packages
 cargo run -p dropin-cli -- preview apt:chromium --purge
 ```
 
-测试：
+Tests:
 
 ```sh
 cargo test -p dropin-core -p dropin-manage
 ```
 
-## 9. 打包
+## 9. Packaging
 
-一次构建 deb / rpm / AppImage：
+Build deb, rpm, and AppImage in one go:
 
 ```sh
 ./packaging/build-all.sh
 ```
 
-也可以分别构建：
+Or build each format separately:
 
 ```sh
 cargo build --release -p dropin -p dropin-helper --features custom-protocol
 ./packaging/build-deb.sh        # Debian/Ubuntu
-./packaging/build-rpm.sh        # 需要 rpmbuild
-./packaging/build-appimage.sh   # 自动下载 appimagetool
+./packaging/build-rpm.sh        # requires rpmbuild
+./packaging/build-appimage.sh   # downloads appimagetool when needed
 ```
 
-- `build-rpm.sh` 在 Debian/Ubuntu 上安装 `rpm` 包即可使用 `rpmbuild`，不要求宿主是 Fedora。
-- `build-appimage.sh` 只打包 Dropin 本体；系统级操作仍需要 deb/rpm 安装的 helper。
-- `build-all.sh` 会在 `dist/` 生成 `SHA256SUMS`。
-- Flatpak 暂不构建，原因见“已知限制”里的 Flatpak 小节。
+- `build-rpm.sh` works on Debian/Ubuntu after installing the `rpm` package; it does not require a Fedora host.
+- `build-appimage.sh` packages only Dropin itself; system-level operations still require the helper from deb/rpm.
+- `build-all.sh` writes `dist/SHA256SUMS`.
 
-构建产物：
+Build outputs:
 
 ```text
 dist/dropin_0.1.0_amd64.deb
@@ -233,15 +236,15 @@ dist/Dropin-0.1.0-x86_64.AppImage
 dist/SHA256SUMS
 ```
 
-deb 安装：
+deb installation:
 
 ```sh
-sudo apt install --reinstall ./dist/dropin_0.1.0_amd64.deb
+sudo apt install ./dist/dropin_0.1.0_amd64.deb
 ```
 
-> 同版本号安装时 apt 不会重装，调试时记得加 `--reinstall`，正式发布请递增版本号。
+> Increase the version for real releases.
 
-包内包含：
+Package contents:
 
 - `/usr/bin/dropin`
 - `/usr/lib/dropin/dropin-helper`
@@ -249,42 +252,31 @@ sudo apt install --reinstall ./dist/dropin_0.1.0_amd64.deb
 - `/usr/share/applications/dropin-manager.desktop`
 - `/usr/share/mime/packages/dropin.xml`
 - `/usr/share/polkit-1/actions/io.github.dropin.policy`
-- `/etc/xdg/mimeapps.list`
+- `/etc/xdg/mimeapps.list` (deb only)
 
-## 10. 开发辅助
+## 10. Development Flags
 
-- `DROPIN_DEMO=success|error|launcher`：直接显示完成 / 失败 / 创建启动器弹窗。
-- `DROPIN_AUTO_INSTALL=1`：预览后自动安装。
-- `DROPIN_AUTO_LAUNCHER=1`：预览后自动创建启动器（测试用）。
-- `DROPIN_MANAGE_DEMO=<id>`：打开软件管理并自动弹出指定应用的卸载框。
-- `DROPIN_MANAGE_DEMO_PURGE=1`：配合上一项，直接显示“彻底清除”模式。
-- `DROPIN_MANAGE_DEMO_REMOVE=1`：配合上一项，自动执行卸载（只对 AppImage 生效，便于端到端测试）。
-- `DROPIN_MANAGE_ALL=1`：软件管理默认显示全部软件包。
-- `DROPIN_FORCE_NATIVE=1`：强制使用系统原生窗口装饰。
-- `DROPIN_HELPER=/path/to/dropin-helper`：覆盖 helper 路径。
-- 界面日志以 `[ui]` 前缀输出到 stderr。
+- `DROPIN_DEMO=success|error|launcher`: show the result, error, or launcher dialog directly.
+- `DROPIN_AUTO_INSTALL=1`: install automatically after preview.
+- `DROPIN_AUTO_LAUNCHER=1`: create a launcher automatically after preview.
+- `DROPIN_MANAGE_DEMO=<id>`: open the software manager and the uninstall dialog for the given app.
+- `DROPIN_MANAGE_DEMO_PURGE=1`: show "Purge everything" mode with the previous flag.
+- `DROPIN_MANAGE_DEMO_REMOVE=1`: run the removal automatically (AppImage only, for end-to-end tests).
+- `DROPIN_MANAGE_ALL=1`: show all packages by default in the manager.
+- `DROPIN_FORCE_NATIVE=1`: force native window decorations.
+- `DROPIN_HELPER=/path/to/dropin-helper`: override the helper path.
+- UI logs are written to stderr with the `[ui]` prefix.
 
-## 11. 已知限制 / 下一步
+## 11. Known Limitations / Next Steps
 
-- RPM / Arch 的安装后端代码已完成，但本机是 Debian，未做真机验证。
-- Snap 卸载代码已完成，但本机未安装 snapd，未做真机验证。
-- conffile 目前是“全局策略选择”，还不是逐文件冲突对话框。
-- 暂无升级 / 历史记录 / 批量卸载。
-- AppImage 的自定义启动器如果包未安装，会指向当前源文件路径。
-- “彻底清除”对 APT 包只会删除检测到的常见用户目录；自定义路径仍可能残留。
+- The RPM / Arch install backends are implemented but have not been tested on real Fedora / Arch systems.
+- Snap uninstall is implemented but has not been tested on a machine with snapd installed.
+- conffile handling is currently a global policy choice, not a per-file conflict dialog.
+- No upgrade, history, or batch-removal support yet.
+- An AppImage custom launcher may point to the original source file if the package is not installed.
+- "Purge everything" for APT only removes detected common user directories; custom paths may remain.
+- The portable AppImage includes only Dropin itself. System-level operations need the helper and polkit policy installed by the deb/rpm package.
 
-### Flatpak
+## 12. Third-Party Resources
 
-Dropin 是系统包管理器的前端：它需要调用宿主机的 `apt` / `dpkg` / `pkexec`，并读取 `/var/lib/dpkg`、`/usr/share/applications`、`/usr/share/icons` 等宿主机路径。Flatpak 沙箱默认隔离这些资源，直接打包出来的 Flatpak 只能启动界面，无法真正管理系统软件。
-
-要做成可用的 Flatpak 版本，至少需要：
-
-- 用 `flatpak-spawn --host` 执行宿主机命令
-- 把宿主机的 `/usr`、`/var/lib/dpkg`、图标和 desktop 目录映射到 `/run/host`
-- 处理 `pkexec`、polkit 和 Unix socket 的跨沙箱问题
-
-因此 v0.1.0 先发布 deb / rpm / AppImage；Flatpak 版本留到后续单独改造。
-
-## 12. 第三方资源
-
-- 图标来自 **Font Awesome Free 6.7.2**（CC BY 4.0），仅内联 SVG 路径，不加载外部字体或脚本；详见仓库根目录的 `THIRD_PARTY_NOTICES.md`。
+- Icons come from **Font Awesome Free 6.7.2** (CC BY 4.0). Only inline SVG paths are used; no external fonts or scripts are loaded. See `THIRD_PARTY_NOTICES.md` in the repository root.

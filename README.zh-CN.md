@@ -1,0 +1,154 @@
+<p align="center">
+  <img src="assets/icon.png" width="112" alt="Dropin 图标">
+</p>
+
+<h1 align="center">Dropin</h1>
+
+<p align="center">
+  一个现代的 Linux 本地软件包安装器，同时带一个轻量的已安装软件管理器。
+</p>
+
+<p align="center">
+  <a href="https://github.com/jiehua1995/dropin/releases">
+    <img alt="Release" src="https://img.shields.io/github/v/release/jiehua1995/dropin?style=flat-square&color=3584e4">
+  </a>
+  <a href="https://github.com/jiehua1995/dropin/blob/main/LICENSE">
+    <img alt="License" src="https://img.shields.io/github/license/jiehua1995/dropin?style=flat-square">
+  </a>
+  <img alt="Platform" src="https://img.shields.io/badge/platform-Linux-2ea44f?style=flat-square">
+  <img alt="Desktop" src="https://img.shields.io/badge/desktop-Cutefish-4f9cf7?style=flat-square">
+  <img alt="Packages" src="https://img.shields.io/badge/packages-deb%20%7C%20rpm%20%7C%20AppImage-2ea44f?style=flat-square">
+  <img alt="Rust" src="https://img.shields.io/badge/Rust-000000?style=flat-square&logo=rust&logoColor=white">
+  <img alt="Tauri" src="https://img.shields.io/badge/Tauri-24C8DB?style=flat-square&logo=tauri&logoColor=white">
+  <img alt="Stars" src="https://img.shields.io/github/stars/jiehua1995/dropin?style=flat-square">
+</p>
+
+<p align="center">
+  <a href="README.md">English</a> ·
+  <b>简体中文</b> ·
+  <a href="README.zh-TW.md">繁體中文</a> ·
+  <a href="README.de.md">Deutsch</a> ·
+  <a href="README.ko.md">한국어</a>
+</p>
+
+## ✨ 为什么选择 Dropin？
+
+Dropin 是一个小巧、贴近原生桌面体验的 Linux 软件包管理器，尤其适合 Cutefish。它不需要软件商店，就能安装本地软件包，并卸载你已经在用的各种渠道的软件。
+
+- 📦 **安装本地软件包** — `.deb`、`.rpm`、`.AppImage`、`.pkg.tar.*`
+- 🧹 **统一卸载** — APT/dpkg、Flatpak、Snap、AppImage
+- 🛡️ **默认安全** — 保护系统必需包，卸载前预览依赖变化
+- 🧼 **保留设置或彻底清除** — 配置和用户数据由你决定
+- 🔎 **搜索与筛选** — 默认显示应用，也可以查看全部软件包
+- 🖥️ **Cutefish 原生观感** — 跟随系统深浅色和强调色
+- 🌍 **多语言界面** — 英语、简体/繁体中文、德语、韩语
+
+<p align="center">
+  <img src="assets/screenshot-manager.png" alt="Dropin 已安装软件管理器" width="720">
+</p>
+
+## 🚀 安装
+
+### Debian / Ubuntu / Cutefish（`.deb`）
+
+```sh
+wget https://github.com/jiehua1995/dropin/releases/download/v0.1.0/dropin_0.1.0_amd64.deb
+sudo apt install ./dropin_0.1.0_amd64.deb
+```
+
+### Fedora / openSUSE（`.rpm`）
+
+```sh
+wget https://github.com/jiehua1995/dropin/releases/download/v0.1.0/dropin-0.1.0-1.x86_64.rpm
+sudo dnf install ./dropin-0.1.0-1.x86_64.rpm
+# openSUSE: sudo zypper install ./dropin-0.1.0-1.x86_64.rpm
+```
+
+### AppImage（便携版）
+
+```sh
+wget https://github.com/jiehua1995/dropin/releases/download/v0.1.0/Dropin-0.1.0-x86_64.AppImage
+chmod +x ./Dropin-0.1.0-x86_64.AppImage
+./Dropin-0.1.0-x86_64.AppImage
+```
+
+> AppImage 只包含 Dropin 本体。系统级安装/卸载仍然需要 `.deb` 或 `.rpm` 提供的 `dropin-helper` 和 polkit policy。用户级 AppImage/Flatpak 管理不需要 root。
+
+### 从源码安装
+
+```sh
+git clone https://github.com/jiehua1995/dropin.git
+cd dropin
+
+sudo apt install build-essential pkg-config libwebkit2gtk-4.1-dev \
+  libxdo-dev libssl-dev librsvg2-dev liblzma-dev
+
+cargo build -p dropin -p dropin-helper
+./dev-install.sh --default
+```
+
+## 🧑‍💻 使用
+
+### 安装软件包
+
+- 双击 `.deb`、`.rpm`、`.AppImage` 或 `.pkg.tar.*`
+- 或打开 Dropin，选择一个文件
+- 也可以直接把文件拖进窗口
+
+确认依赖和配置选项后，点击 **安装**。
+
+### 管理已安装软件
+
+从应用菜单打开 **软件管理**，或运行：
+
+```sh
+dropin --manage
+```
+
+默认只列出有桌面入口的应用。勾选 **显示全部软件包** 后，可以管理库、命令行工具和内核包。
+
+支持来源：
+
+- 🟠 APT / dpkg
+- 🔵 Flatpak（系统级和用户级）
+- 🟣 Snap
+- 🟢 Dropin 安装的 AppImage
+
+### 卸载软件
+
+点击应用右侧的 **卸载**：
+
+- **保留设置** — 删除应用，保留配置文件和用户数据
+- **彻底清除** — 同时删除系统配置和可选的用户数据
+
+<p align="center">
+  <img src="assets/screenshot-uninstall.png" alt="Dropin 卸载对话框" width="620">
+</p>
+
+系统必需包、当前桌面核心组件和 Dropin 自身会标记为 **受保护**，不能从界面卸载。
+
+## 🌍 语言
+
+界面语言跟随系统：
+
+- English
+- 简体中文
+- 繁體中文
+- Deutsch（德语）
+- 한국어（韩语）
+
+也可以用 `DROPIN_LANG=zh-CN|zh-TW|de|ko|en` 覆盖。
+
+## 📖 文档
+
+- 技术细节、构建、打包、调试和已知限制：[docs/TECHNICAL.md](docs/TECHNICAL.md)
+- Release notes：[docs/RELEASE_NOTES_v0.1.0.md](docs/RELEASE_NOTES_v0.1.0.md)
+- 第三方资源：[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)
+
+## 🤝 参与贡献
+
+欢迎提交 Issue 和 Pull Request。开发环境和打包说明见 [docs/TECHNICAL.md](docs/TECHNICAL.md)。
+
+## 📄 许可证
+
+MIT

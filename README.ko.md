@@ -1,0 +1,154 @@
+<p align="center">
+  <img src="assets/icon.png" width="112" alt="Dropin 아이콘">
+</p>
+
+<h1 align="center">Dropin</h1>
+
+<p align="center">
+  현대적인 Linux 패키지 설치 프로그램이자 가벼운 설치된 소프트웨어 관리자입니다.
+</p>
+
+<p align="center">
+  <a href="https://github.com/jiehua1995/dropin/releases">
+    <img alt="Release" src="https://img.shields.io/github/v/release/jiehua1995/dropin?style=flat-square&color=3584e4">
+  </a>
+  <a href="https://github.com/jiehua1995/dropin/blob/main/LICENSE">
+    <img alt="License" src="https://img.shields.io/github/license/jiehua1995/dropin?style=flat-square">
+  </a>
+  <img alt="Platform" src="https://img.shields.io/badge/platform-Linux-2ea44f?style=flat-square">
+  <img alt="Desktop" src="https://img.shields.io/badge/desktop-Cutefish-4f9cf7?style=flat-square">
+  <img alt="Packages" src="https://img.shields.io/badge/packages-deb%20%7C%20rpm%20%7C%20AppImage-2ea44f?style=flat-square">
+  <img alt="Rust" src="https://img.shields.io/badge/Rust-000000?style=flat-square&logo=rust&logoColor=white">
+  <img alt="Tauri" src="https://img.shields.io/badge/Tauri-24C8DB?style=flat-square&logo=tauri&logoColor=white">
+  <img alt="Stars" src="https://img.shields.io/github/stars/jiehua1995/dropin?style=flat-square">
+</p>
+
+<p align="center">
+  <a href="README.md">English</a> ·
+  <a href="README.zh-CN.md">简体中文</a> ·
+  <a href="README.zh-TW.md">繁體中文</a> ·
+  <a href="README.de.md">Deutsch</a> ·
+  <b>한국어</b>
+</p>
+
+## ✨ 왜 Dropin인가요?
+
+Dropin은 특히 Cutefish에 잘 어울리는 작고 네이티브한 느낌의 Linux 패키지 관리자입니다. 스토어 없이도 로컬 패키지를 설치하고, 이미 사용 중인 여러 채널의 소프트웨어를 제거할 수 있습니다.
+
+- 📦 **로컬 패키지 설치** — `.deb`, `.rpm`, `.AppImage`, `.pkg.tar.*`
+- 🧹 **한곳에서 제거** — APT/dpkg, Flatpak, Snap, AppImage
+- 🛡️ **기본 안전성** — 시스템 필수 패키지 보호 및 의존성 미리보기
+- 🧼 **설정 유지 또는 완전히 제거** — 설정과 사용자 데이터를 직접 선택
+- 🔎 **검색 및 필터** — 기본 앱 보기, 선택적 전체 패키지 보기
+- 🖥️ **Cutefish 네이티브 느낌** — 시스템 밝기/어두움 테마와 강조색을 따름
+- 🌍 **다국어 UI** — 영어, 간체/번체 중국어, 독일어, 한국어
+
+<p align="center">
+  <img src="assets/screenshot-manager.png" alt="Dropin 설치된 소프트웨어 관리자" width="720">
+</p>
+
+## 🚀 설치
+
+### Debian / Ubuntu / Cutefish (`.deb`)
+
+```sh
+wget https://github.com/jiehua1995/dropin/releases/download/v0.1.0/dropin_0.1.0_amd64.deb
+sudo apt install ./dropin_0.1.0_amd64.deb
+```
+
+### Fedora / openSUSE (`.rpm`)
+
+```sh
+wget https://github.com/jiehua1995/dropin/releases/download/v0.1.0/dropin-0.1.0-1.x86_64.rpm
+sudo dnf install ./dropin-0.1.0-1.x86_64.rpm
+# openSUSE: sudo zypper install ./dropin-0.1.0-1.x86_64.rpm
+```
+
+### AppImage (휴대용)
+
+```sh
+wget https://github.com/jiehua1995/dropin/releases/download/v0.1.0/Dropin-0.1.0-x86_64.AppImage
+chmod +x ./Dropin-0.1.0-x86_64.AppImage
+./Dropin-0.1.0-x86_64.AppImage
+```
+
+> AppImage에는 Dropin 본체만 포함됩니다. 시스템 수준 설치/제거에는 `.deb` 또는 `.rpm`이 제공하는 `dropin-helper`와 polkit policy가 필요합니다. 사용자 수준 AppImage/Flatpak 관리는 root 없이 동작합니다.
+
+### 소스에서 설치
+
+```sh
+git clone https://github.com/jiehua1995/dropin.git
+cd dropin
+
+sudo apt install build-essential pkg-config libwebkit2gtk-4.1-dev \
+  libxdo-dev libssl-dev librsvg2-dev liblzma-dev
+
+cargo build -p dropin -p dropin-helper
+./dev-install.sh --default
+```
+
+## 🧑‍💻 사용법
+
+### 패키지 설치
+
+- `.deb`, `.rpm`, `.AppImage`, `.pkg.tar.*` 파일을 더블클릭
+- 또는 Dropin을 열고 파일 선택
+- 또는 파일을 창으로 끌어다 놓기
+
+의존성과 설정 옵션을 확인한 뒤 **설치**를 누르세요.
+
+### 설치된 소프트웨어 관리
+
+앱 메뉴에서 **Dropin Apps**를 열거나 다음을 실행하세요:
+
+```sh
+dropin --manage
+```
+
+기본적으로 데스크톱 항목이 있는 앱만 표시됩니다. **모든 패키지 표시**를 켜면 라이브러리, CLI 도구, 커널도 관리할 수 있습니다.
+
+지원 소스:
+
+- 🟠 APT / dpkg
+- 🔵 Flatpak (시스템 및 사용자)
+- 🟣 Snap
+- 🟢 Dropin이 설치한 AppImage
+
+### 제거
+
+앱 오른쪽의 **제거**를 클릭하세요:
+
+- **설정 유지** — 앱을 제거하지만 설정 파일과 사용자 데이터는 유지
+- **완전히 제거** — 시스템 설정과 선택한 사용자 데이터도 함께 삭제
+
+<p align="center">
+  <img src="assets/screenshot-uninstall.png" alt="Dropin 제거 대화상자" width="620">
+</p>
+
+시스템 필수 패키지, 현재 데스크톱의 핵심 구성 요소, Dropin 자체는 **보호됨**으로 표시되며 UI에서 제거할 수 없습니다.
+
+## 🌍 언어
+
+앱은 시스템 언어를 따릅니다:
+
+- English
+- 简体中文 (간체 중국어)
+- 繁體中文 (번체 중국어)
+- Deutsch (독일어)
+- 한국어
+
+`DROPIN_LANG=zh-CN|zh-TW|de|ko|en`으로 재정의할 수 있습니다.
+
+## 📖 문서
+
+- 기술 세부 사항, 빌드, 패키징, 디버깅 및 제한 사항: [docs/TECHNICAL.md](docs/TECHNICAL.md)
+- 릴리스 노트: [docs/RELEASE_NOTES_v0.1.0.md](docs/RELEASE_NOTES_v0.1.0.md)
+- 타사 리소스: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)
+
+## 🤝 기여
+
+이슈와 Pull Request를 환영합니다. 개발 환경과 패키징 방법은 [docs/TECHNICAL.md](docs/TECHNICAL.md)를 참고하세요.
+
+## 📄 라이선스
+
+MIT
