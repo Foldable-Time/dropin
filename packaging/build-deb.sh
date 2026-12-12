@@ -28,6 +28,9 @@ install -Dm644 "$ROOT/data/dropin.xml" "$STAGE/usr/share/mime/packages/dropin.xm
 install -Dm644 "$ROOT/data/io.github.dropin.policy" \
 	"$STAGE/usr/share/polkit-1/actions/io.github.dropin.policy"
 install -Dm644 "$ROOT/THIRD_PARTY_NOTICES.md" "$STAGE/usr/share/doc/dropin/copyright"
+install -Dm644 "$ROOT/README.md" "$STAGE/usr/share/doc/dropin/README.md"
+install -Dm644 "$ROOT/docs/TECHNICAL.md" "$STAGE/usr/share/doc/dropin/TECHNICAL.md"
+install -Dm644 "$ROOT/docs/RELEASE_NOTES_v0.1.0.md" "$STAGE/usr/share/doc/dropin/RELEASE_NOTES.md"
 install -Dm644 "$ROOT/app/src-tauri/icons/icon.png" \
 	"$STAGE/usr/share/icons/hicolor/512x512/apps/io.github.dropin.dropin.png"
 

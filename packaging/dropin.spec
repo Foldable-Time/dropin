@@ -30,7 +30,7 @@ cp -a %{_sourcedir}/payload/. %{buildroot}/
 mkdir -p %{buildroot}/usr/share/doc/dropin
 cp %{_sourcedir}/README.md %{_sourcedir}/LICENSE \
    %{_sourcedir}/THIRD_PARTY_NOTICES.md %{_sourcedir}/TECHNICAL.md \
-   %{buildroot}/usr/share/doc/dropin/
+   %{_sourcedir}/RELEASE_NOTES.md %{buildroot}/usr/share/doc/dropin/
 
 %post
 update-desktop-database -q /usr/share/applications || :
@@ -55,6 +55,7 @@ gtk-update-icon-cache -q -t -f /usr/share/icons/hicolor || :
 %attr(0644,root,root) /usr/share/doc/dropin/LICENSE
 %attr(0644,root,root) /usr/share/doc/dropin/THIRD_PARTY_NOTICES.md
 %attr(0644,root,root) /usr/share/doc/dropin/TECHNICAL.md
+%attr(0644,root,root) /usr/share/doc/dropin/RELEASE_NOTES.md
 
 %changelog
 * Sat Dec 12 2026 Jiehua <fdjiehua@gmail.com> - 0.1.0-1
