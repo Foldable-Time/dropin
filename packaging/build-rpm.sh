@@ -44,7 +44,6 @@ rm -f "$PAYLOAD/etc/xdg/mimeapps.list"
 rm -rf "$PAYLOAD/usr/share/doc/dropin"
 
 install -Dm644 "$ROOT/data/dropin.desktop" "$PAYLOAD/usr/share/applications/dropin.desktop"
-install -Dm644 "$ROOT/data/dropin-manager.desktop" "$PAYLOAD/usr/share/applications/dropin-manager.desktop"
 install -Dm644 "$ROOT/data/dropin.xml" "$PAYLOAD/usr/share/mime/packages/dropin.xml"
 install -Dm644 "$ROOT/data/io.github.dropin.policy" "$PAYLOAD/usr/share/polkit-1/actions/io.github.dropin.policy"
 install -Dm644 "$ROOT/app/src-tauri/icons/icon.png" \
@@ -52,12 +51,12 @@ install -Dm644 "$ROOT/app/src-tauri/icons/icon.png" \
 mkdir -p "$PAYLOAD/usr/share/doc/dropin"
 cp "$ROOT/README.md" "$ROOT/LICENSE" "$ROOT/THIRD_PARTY_NOTICES.md" "$ROOT/docs/TECHNICAL.md" \
 	"$PAYLOAD/usr/share/doc/dropin/"
-cp "$ROOT/docs/RELEASE_NOTES_v0.2.0.md" "$PAYLOAD/usr/share/doc/dropin/RELEASE_NOTES.md"
+cp "$ROOT/docs/RELEASE_NOTES_v0.2.1.md" "$PAYLOAD/usr/share/doc/dropin/RELEASE_NOTES.md"
 
 cp -a "$PAYLOAD" "$WORK/SOURCES/payload"
 cp "$ROOT/README.md" "$ROOT/LICENSE" "$ROOT/THIRD_PARTY_NOTICES.md" "$ROOT/docs/TECHNICAL.md" \
 	"$WORK/SOURCES/"
-cp "$ROOT/docs/RELEASE_NOTES_v0.2.0.md" "$WORK/SOURCES/RELEASE_NOTES.md"
+cp "$ROOT/docs/RELEASE_NOTES_v0.2.1.md" "$WORK/SOURCES/RELEASE_NOTES.md"
 sed "s/^Version:.*/Version:        $VERSION/" "$ROOT/packaging/dropin.spec" \
 	>"$WORK/SPECS/dropin.spec"
 

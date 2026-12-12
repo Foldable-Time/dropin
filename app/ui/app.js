@@ -322,13 +322,9 @@
     $("tab-install").classList.toggle("active", name === "empty");
     const title = document.querySelector(".win-title");
     if (title) {
-      title.textContent = showNav && name !== "empty" ? "Dropin Apps" : "Dropin";
+      title.textContent = "Dropin";
     }
-    if (name === "installed" || name === "updates" || name === "cleanup") {
-      document.title = "Dropin Apps";
-    } else if (name === "empty") {
-      document.title = "Dropin";
-    }
+    document.title = "Dropin";
     document.querySelector(`#screen-${name}`)?.scrollTo?.(0, 0);
   }
 

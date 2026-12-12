@@ -56,24 +56,24 @@ Dropin은 특히 Cutefish에 잘 어울리는 작고 네이티브한 느낌의 L
 ### Debian / Ubuntu / Cutefish (`.deb`)
 
 ```sh
-wget https://github.com/jiehua1995/dropin/releases/download/v0.2.0/dropin_0.2.0_amd64.deb
-sudo apt install ./dropin_0.2.0_amd64.deb
+wget https://github.com/jiehua1995/dropin/releases/download/v0.2.1/dropin_0.2.1_amd64.deb
+sudo apt install ./dropin_0.2.1_amd64.deb
 ```
 
 ### Fedora / openSUSE (`.rpm`)
 
 ```sh
-wget https://github.com/jiehua1995/dropin/releases/download/v0.2.0/dropin-0.2.0-1.x86_64.rpm
-sudo dnf install ./dropin-0.2.0-1.x86_64.rpm
-# openSUSE: sudo zypper install ./dropin-0.2.0-1.x86_64.rpm
+wget https://github.com/jiehua1995/dropin/releases/download/v0.2.1/dropin-0.2.1-1.x86_64.rpm
+sudo dnf install ./dropin-0.2.1-1.x86_64.rpm
+# openSUSE: sudo zypper install ./dropin-0.2.1-1.x86_64.rpm
 ```
 
 ### AppImage (휴대용)
 
 ```sh
-wget https://github.com/jiehua1995/dropin/releases/download/v0.2.0/Dropin-0.2.0-x86_64.AppImage
-chmod +x ./Dropin-0.2.0-x86_64.AppImage
-./Dropin-0.2.0-x86_64.AppImage
+wget https://github.com/jiehua1995/dropin/releases/download/v0.2.1/Dropin-0.2.1-x86_64.AppImage
+chmod +x ./Dropin-0.2.1-x86_64.AppImage
+./Dropin-0.2.1-x86_64.AppImage
 ```
 
 > AppImage에는 Dropin 본체만 포함됩니다. 시스템 수준 설치/제거에는 `.deb` 또는 `.rpm`이 제공하는 `dropin-helper`와 polkit policy가 필요합니다. 사용자 수준 AppImage/Flatpak 관리는 root 없이 동작합니다.
@@ -103,10 +103,10 @@ cargo build -p dropin -p dropin-helper
 
 ### 설치된 소프트웨어 관리
 
-앱 메뉴에서 **Dropin Apps**를 열거나 다음을 실행하세요:
+앱 메뉴에서 **Dropin**를 열거나 다음을 실행하세요:
 
 ```sh
-dropin --manage
+dropin
 ```
 
 기본적으로 데스크톱 항목이 있는 앱만 표시됩니다. **모든 패키지 표시**를 켜면 라이브러리, CLI 도구, 커널도 관리할 수 있습니다.
@@ -178,7 +178,7 @@ dropin --manage
 - 기술 세부 사항, 빌드, 패키징, 디버깅 및 제한 사항: [docs/TECHNICAL.md](docs/TECHNICAL.md)
 - 로드맵: [docs/ROADMAP.md](docs/ROADMAP.md)
 - 변경 로그: [CHANGELOG.md](CHANGELOG.md)
-- 릴리스 노트: [docs/RELEASE_NOTES_v0.2.0.md](docs/RELEASE_NOTES_v0.2.0.md)
+- 릴리스 노트: [docs/RELEASE_NOTES_v0.2.1.md](docs/RELEASE_NOTES_v0.2.1.md)
 - 기여: [CONTRIBUTING.md](CONTRIBUTING.md)
 - 보안 정책: [SECURITY.md](SECURITY.md)
 - 타사 리소스: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)

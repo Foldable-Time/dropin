@@ -23,10 +23,7 @@ struct AptPackage {
 
 impl AptPackage {
     fn protected_reason(&self) -> Option<&'static str> {
-        if matches!(
-            self.package.as_str(),
-            "dropin" | "dropin-manager" | "dropin-helper"
-        ) {
+        if matches!(self.package.as_str(), "dropin" | "dropin-helper") {
             return Some("protect.self");
         }
         if self.essential {

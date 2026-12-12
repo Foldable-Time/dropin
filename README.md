@@ -56,24 +56,24 @@ Dropin is a small, native-feeling package manager for Linux desktops — especia
 ### Debian / Ubuntu / Cutefish (`.deb`)
 
 ```sh
-wget https://github.com/jiehua1995/dropin/releases/download/v0.2.0/dropin_0.2.0_amd64.deb
-sudo apt install ./dropin_0.2.0_amd64.deb
+wget https://github.com/jiehua1995/dropin/releases/download/v0.2.1/dropin_0.2.1_amd64.deb
+sudo apt install ./dropin_0.2.1_amd64.deb
 ```
 
 ### Fedora / openSUSE (`.rpm`)
 
 ```sh
-wget https://github.com/jiehua1995/dropin/releases/download/v0.2.0/dropin-0.2.0-1.x86_64.rpm
-sudo dnf install ./dropin-0.2.0-1.x86_64.rpm
-# openSUSE: sudo zypper install ./dropin-0.2.0-1.x86_64.rpm
+wget https://github.com/jiehua1995/dropin/releases/download/v0.2.1/dropin-0.2.1-1.x86_64.rpm
+sudo dnf install ./dropin-0.2.1-1.x86_64.rpm
+# openSUSE: sudo zypper install ./dropin-0.2.1-1.x86_64.rpm
 ```
 
 ### AppImage (portable)
 
 ```sh
-wget https://github.com/jiehua1995/dropin/releases/download/v0.2.0/Dropin-0.2.0-x86_64.AppImage
-chmod +x ./Dropin-0.2.0-x86_64.AppImage
-./Dropin-0.2.0-x86_64.AppImage
+wget https://github.com/jiehua1995/dropin/releases/download/v0.2.1/Dropin-0.2.1-x86_64.AppImage
+chmod +x ./Dropin-0.2.1-x86_64.AppImage
+./Dropin-0.2.1-x86_64.AppImage
 ```
 
 > The AppImage contains only Dropin itself. System-level install/uninstall still needs the `dropin-helper` and polkit policy from the `.deb` or `.rpm`. User-level AppImage/Flatpak management works without root.
@@ -103,10 +103,10 @@ Review dependencies and config options, then hit **Install**.
 
 ### Manage installed software
 
-Open **Dropin Apps** from the app menu, or run:
+Open **Dropin** from the app menu, or run:
 
 ```sh
-dropin --manage
+dropin
 ```
 
 By default, Dropin lists apps with desktop entries. Enable **Show all packages** to manage libraries, CLI tools, and kernels.
@@ -178,7 +178,7 @@ You can override it with `DROPIN_LANG=zh-CN|zh-TW|de|ko|en`.
 - Technical details, build, packaging, debugging, and limitations: [docs/TECHNICAL.md](docs/TECHNICAL.md)
 - Roadmap: [docs/ROADMAP.md](docs/ROADMAP.md)
 - Changelog: [CHANGELOG.md](CHANGELOG.md)
-- Release notes: [docs/RELEASE_NOTES_v0.2.0.md](docs/RELEASE_NOTES_v0.2.0.md)
+- Release notes: [docs/RELEASE_NOTES_v0.2.1.md](docs/RELEASE_NOTES_v0.2.1.md)
 - Contributing: [CONTRIBUTING.md](CONTRIBUTING.md)
 - Security policy: [SECURITY.md](SECURITY.md)
 - Third-party notices: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)

@@ -6,7 +6,7 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-VERSION="${VERSION:-0.2.0}"
+VERSION="${VERSION:-0.2.1}"
 ARCH="$(dpkg --print-architecture)"
 DIST="$ROOT/dist"
 BIN="$ROOT/target/release/dropin"
@@ -23,14 +23,13 @@ trap 'rm -rf "$STAGE"' EXIT
 install -Dm755 "$BIN" "$STAGE/usr/bin/dropin"
 install -Dm755 "$HELPER" "$STAGE/usr/lib/dropin/dropin-helper"
 install -Dm644 "$ROOT/data/dropin.desktop" "$STAGE/usr/share/applications/dropin.desktop"
-install -Dm644 "$ROOT/data/dropin-manager.desktop" "$STAGE/usr/share/applications/dropin-manager.desktop"
 install -Dm644 "$ROOT/data/dropin.xml" "$STAGE/usr/share/mime/packages/dropin.xml"
 install -Dm644 "$ROOT/data/io.github.dropin.policy" \
 	"$STAGE/usr/share/polkit-1/actions/io.github.dropin.policy"
 install -Dm644 "$ROOT/THIRD_PARTY_NOTICES.md" "$STAGE/usr/share/doc/dropin/copyright"
 install -Dm644 "$ROOT/README.md" "$STAGE/usr/share/doc/dropin/README.md"
 install -Dm644 "$ROOT/docs/TECHNICAL.md" "$STAGE/usr/share/doc/dropin/TECHNICAL.md"
-install -Dm644 "$ROOT/docs/RELEASE_NOTES_v0.2.0.md" "$STAGE/usr/share/doc/dropin/RELEASE_NOTES.md"
+install -Dm644 "$ROOT/docs/RELEASE_NOTES_v0.2.1.md" "$STAGE/usr/share/doc/dropin/RELEASE_NOTES.md"
 install -Dm644 "$ROOT/app/src-tauri/icons/icon.png" \
 	"$STAGE/usr/share/icons/hicolor/512x512/apps/io.github.dropin.dropin.png"
 

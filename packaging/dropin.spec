@@ -1,5 +1,5 @@
 Name:           dropin
-Version:        0.2.0
+Version:        0.2.1
 Release:        1%{?dist}
 Summary:        Universal installer and software manager for Linux
 License:        MIT
@@ -33,6 +33,7 @@ cp %{_sourcedir}/README.md %{_sourcedir}/LICENSE \
    %{_sourcedir}/RELEASE_NOTES.md %{buildroot}/usr/share/doc/dropin/
 
 %post
+rm -f /usr/share/applications/dropin-manager.desktop
 update-desktop-database -q /usr/share/applications || :
 update-mime-database /usr/share/mime || :
 gtk-update-icon-cache -q -t -f /usr/share/icons/hicolor || :
@@ -46,7 +47,6 @@ gtk-update-icon-cache -q -t -f /usr/share/icons/hicolor || :
 %attr(0755,root,root) /usr/bin/dropin
 %attr(0755,root,root) /usr/lib/dropin/dropin-helper
 %attr(0644,root,root) /usr/share/applications/dropin.desktop
-%attr(0644,root,root) /usr/share/applications/dropin-manager.desktop
 %attr(0644,root,root) /usr/share/icons/hicolor/512x512/apps/io.github.dropin.dropin.png
 %attr(0644,root,root) /usr/share/mime/packages/dropin.xml
 %attr(0644,root,root) /usr/share/polkit-1/actions/io.github.dropin.policy
@@ -58,6 +58,9 @@ gtk-update-icon-cache -q -t -f /usr/share/icons/hicolor || :
 %attr(0644,root,root) /usr/share/doc/dropin/RELEASE_NOTES.md
 
 %changelog
+* Sat Dec 12 2026 Jiehua <fdjiehua@gmail.com> - 0.2.1-1
+- Merge the installer and manager into a single Dropin launcher
+
 * Sat Dec 12 2026 Jiehua <fdjiehua@gmail.com> - 0.2.0-1
 - Add self-update checking and installation
 - Add update management for APT, Flatpak, and Snap

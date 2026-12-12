@@ -14,7 +14,6 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 HELPER="$ROOT/target/debug/dropin-helper"
 APP="$ROOT/target/debug/dropin"
 DESKTOP="$ROOT/data/dropin.desktop"
-MANAGER="$ROOT/data/dropin-manager.desktop"
 MIME="$ROOT/data/dropin.xml"
 POLICY="$ROOT/data/io.github.dropin.policy"
 ICON="$ROOT/app/src-tauri/icons/icon.png"
@@ -36,7 +35,7 @@ as_root /bin/bash -c '
 set -e
 install -Dm755 "$1" /usr/local/lib/dropin/dropin-helper
 install -Dm644 "$2" /usr/share/applications/dropin.desktop
-install -Dm644 "$7" /usr/share/applications/dropin-manager.desktop
+rm -f /usr/share/applications/dropin-manager.desktop
 install -Dm644 "$3" /usr/share/mime/packages/dropin.xml
 sed -e "s|/usr/lib/dropin/dropin-helper|/usr/local/lib/dropin/dropin-helper|" \
 	-e "s|io.github.dropin.install|io.github.dropin.install.dev|" \
@@ -48,7 +47,7 @@ ln -sfn "$6" /usr/local/bin/dropin
 update-desktop-database /usr/share/applications >/dev/null 2>&1 || true
 update-mime-database /usr/share/mime >/dev/null 2>&1 || true
 gtk-update-icon-cache -q -t -f /usr/share/icons/hicolor >/dev/null 2>&1 || true
-' _ "$HELPER" "$DESKTOP" "$MIME" "$POLICY" "$ICON" "$APP" "$MANAGER"
+' _ "$HELPER" "$DESKTOP" "$MIME" "$POLICY" "$ICON" "$APP"
 
 echo "已安装 dropin-helper 与桌面入口。"
 

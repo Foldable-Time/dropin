@@ -56,24 +56,24 @@ Dropin 是一個小巧、貼近原生桌面體驗的 Linux 軟體包管理器，
 ### Debian / Ubuntu / Cutefish（`.deb`）
 
 ```sh
-wget https://github.com/jiehua1995/dropin/releases/download/v0.2.0/dropin_0.2.0_amd64.deb
-sudo apt install ./dropin_0.2.0_amd64.deb
+wget https://github.com/jiehua1995/dropin/releases/download/v0.2.1/dropin_0.2.1_amd64.deb
+sudo apt install ./dropin_0.2.1_amd64.deb
 ```
 
 ### Fedora / openSUSE（`.rpm`）
 
 ```sh
-wget https://github.com/jiehua1995/dropin/releases/download/v0.2.0/dropin-0.2.0-1.x86_64.rpm
-sudo dnf install ./dropin-0.2.0-1.x86_64.rpm
-# openSUSE: sudo zypper install ./dropin-0.2.0-1.x86_64.rpm
+wget https://github.com/jiehua1995/dropin/releases/download/v0.2.1/dropin-0.2.1-1.x86_64.rpm
+sudo dnf install ./dropin-0.2.1-1.x86_64.rpm
+# openSUSE: sudo zypper install ./dropin-0.2.1-1.x86_64.rpm
 ```
 
 ### AppImage（便携版）
 
 ```sh
-wget https://github.com/jiehua1995/dropin/releases/download/v0.2.0/Dropin-0.2.0-x86_64.AppImage
-chmod +x ./Dropin-0.2.0-x86_64.AppImage
-./Dropin-0.2.0-x86_64.AppImage
+wget https://github.com/jiehua1995/dropin/releases/download/v0.2.1/Dropin-0.2.1-x86_64.AppImage
+chmod +x ./Dropin-0.2.1-x86_64.AppImage
+./Dropin-0.2.1-x86_64.AppImage
 ```
 
 > AppImage 只包含 Dropin 本體。系統級安裝/解除安裝仍然需要 `.deb` 或 `.rpm` 提供的 `dropin-helper` 和 polkit policy。使用者級 AppImage/Flatpak 管理不需要 root。
@@ -103,10 +103,10 @@ cargo build -p dropin -p dropin-helper
 
 ### 管理已安裝軟體
 
-從應用程式選單開啟 **軟體管理**，或執行：
+從應用程式選單開啟 **Dropin**，或執行：
 
 ```sh
-dropin --manage
+dropin
 ```
 
 預設只列出有桌面入口的應用程式。勾選 **顯示全部軟體包** 後，可以管理函式庫、命令列工具和核心套件。
@@ -178,7 +178,7 @@ dropin --manage
 - 技術細節、建置、打包、除錯和已知限制：[docs/TECHNICAL.md](docs/TECHNICAL.md)
 - 路線圖：[docs/ROADMAP.md](docs/ROADMAP.md)
 - 更新日誌：[CHANGELOG.md](CHANGELOG.md)
-- Release notes：[docs/RELEASE_NOTES_v0.2.0.md](docs/RELEASE_NOTES_v0.2.0.md)
+- Release notes：[docs/RELEASE_NOTES_v0.2.1.md](docs/RELEASE_NOTES_v0.2.1.md)
 - 參與貢獻：[CONTRIBUTING.md](CONTRIBUTING.md)
 - 安全策略：[SECURITY.md](SECURITY.md)
 - 第三方資源：[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)

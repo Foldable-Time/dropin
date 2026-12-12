@@ -1574,7 +1574,7 @@ fn split_exec(exec: &str) -> Vec<String> {
 }
 
 fn main() {
-    let manage_mode = std::env::args()
+    let manage_flag = std::env::args()
         .skip(1)
         .any(|arg| arg == "--manage" || arg == "-m");
 
@@ -1598,15 +1598,28 @@ fn main() {
         });
     }
 
+    // One app, one launcher: opening Dropin without a package shows the manager.
+    // A package argument still opens the installer preview.
+    let manage_mode = manage_flag || initial.is_none();
+
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_single_instance::init(|app, argv, _cwd| {
+            let mut handled = false;
             for arg in argv.iter().skip(1) {
                 if arg == "--manage" || arg == "-m" {
                     let _ = app.emit("app://manage", ());
+                    handled = true;
                 } else if Path::new(arg).is_file() {
                     let _ = app.emit("app://open", arg.clone());
+                    handled = true;
                 }
+            }
+            if !handled {
+                let _ = app.emit("app://manage", ());
+            }
+            if let Some(window) = app.get_webview_window("main") {
+                let _ = window.set_focus();
             }
         }))
         .manage(AppState {
@@ -1635,7 +1648,7 @@ fn main() {
                 "main",
                 tauri::WebviewUrl::App("index.html".into()),
             )
-            .title(if manage_mode { "Dropin Apps" } else { "Dropin" })
+            .title("Dropin")
             .inner_size(820.0, 700.0)
             .min_inner_size(620.0, 560.0)
             .center()

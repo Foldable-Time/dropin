@@ -58,7 +58,17 @@ Responsibilities:
 
 ## 3. Installed Software Manager
 
-### 3.1 List scope
+### 3.1 Launcher
+
+Dropin ships a single desktop entry, `dropin.desktop`:
+
+- `Exec=dropin %f`
+- with no file argument, the app opens the installed-software manager
+- with a package argument, the app opens the install preview
+- opening Dropin again focuses the existing window and switches to the manager
+- `postinst` removes the old `dropin-manager.desktop` entry from earlier versions
+
+### 3.2 List scope
 
 By default, Dropin lists:
 
@@ -74,7 +84,7 @@ Frontend features:
 - search by app name, package name, description, desktop ID, origin, or section
 - name sorting by default
 
-### 3.2 APT application mapping
+### 3.3 APT application mapping
 
 1. `dpkg-query -W` reads installed binary packages with version, size, priority, and Essential fields.
 2. Dropin scans `/var/lib/dpkg/info/*.list` to find `.desktop` files installed by each package.
@@ -82,7 +92,7 @@ Frontend features:
 4. When a package ships multiple `.desktop` files, the best match is chosen using name, package name, and summary.
 5. Packages without a visible desktop entry only appear in the all-packages view.
 
-### 3.3 Icons
+### 3.4 Icons
 
 - Icon names are resolved to data URLs so the frontend can place them directly in `<img>`.
 - The index scans `/usr/share/icons`, `~/.local/share/icons`, Flatpak/Snap export directories, and `/usr/share/pixmaps`.
@@ -90,17 +100,17 @@ Frontend features:
 - Icon themes use many symlinks. The index follows file symlinks but does not recurse into symlinked directories.
 - The index is cached per process and can be invalidated on refresh.
 
-### 3.4 Protected packages
+### 3.5 Protected packages
 
 The following packages show a lock badge and cannot be removed from the UI:
 
 - `Essential: yes`
 - `Priority: required` or `important`
 - Cutefish core components: `cutefish-core`, `cutefish-compositor`, `cutefish-desktop`, `cutefish-toolkit`, `cutefish-framework`
-- Dropin itself: `dropin`, `dropin-manager`, `dropin-helper`
+- Dropin itself: `dropin`, `dropin-helper`
 - Snap system packages: `snapd`, `bare`, `core*`
 
-### 3.5 Removal flow
+### 3.6 Removal flow
 
 1. The frontend opens the uninstall dialog and calls `preview_removal`.
 2. APT runs `apt-get remove -s` or `apt-get purge -s` and parses `Remv` / `Purg` lines.
@@ -120,7 +130,7 @@ Removal semantics:
 | Snap | `snap remove` | `snap remove --purge`, also clean `~/snap/<name>` |
 | AppImage | remove launcher / icon / executable | also remove known `~/.config`, `~/.cache`, etc. |
 
-### 3.6 User data cleanup
+### 3.7 User data cleanup
 
 - Only paths under fixed base directories in `$HOME` are considered: `.config`, `.local`, `.cache`, `.var`, `snap`.
 - Only `$HOME/<base>/<name>` is removed; base directories such as `~/.config` are never removed.
@@ -129,7 +139,7 @@ Removal semantics:
 - APT user directories are inferred from package name, desktop ID, and Exec filename. Custom paths may remain.
 - AppImage binaries, launchers, and icons are moved to the desktop trash with `gio trash` when possible; if trashing fails (for example, across filesystem boundaries), they are removed directly.
 
-### 3.7 Updates
+### 3.8 Updates
 
 Update discovery is implemented in `crates/dropin-manage/src/updates.rs`:
 
@@ -146,21 +156,21 @@ Update execution is grouped by source and scope:
 
 The frontend listens to `update://event`: `started`, `group`, `indeterminate`, `progress`, `log`, `done`, and `error`. After a successful update, Dropin refreshes the update list and marks the installed-software list as stale.
 
-### 3.8 Details, sorting, and large lists
+### 3.9 Details, sorting, and large lists
 
 - Clicking a manager row opens a details dialog with source, package, version, size, scope, section, summary, desktop file, command, binary path, and user-data paths.
 - The manager supports sorting by name, size, or source.
 - The installed-software list renders in chunks of 80 rows and appends more as the user scrolls, instead of creating thousands of DOM nodes at once.
 - `Ctrl+F` or `/` focuses the manager search field; `Escape` closes open dialogs.
 
-### 3.9 Batch removal
+### 3.10 Batch removal
 
 - Each app row has a checkbox; protected apps cannot be selected.
 - **Uninstall selected** opens a batch dialog and runs `preview_removal` for each selected app, combining the package sets and user-data paths.
 - Removals are executed one app at a time through the existing single-app removal flow. This keeps each step independently auditable and avoids a partially implemented multi-target helper protocol.
 - Progress and logs are combined in the batch dialog; the selection is cleared and the list is refreshed after the run.
 
-### 3.10 Cleanup
+### 3.11 Cleanup
 
 The Cleanup tab uses `crates/dropin-manage/src/cleanup.rs` for a preview and the helper for execution:
 
@@ -178,7 +188,7 @@ Execution goes through `--action cleanup` in the helper:
 
 For Flatpak, the app process also runs `flatpak uninstall --unused --user --noninteractive --assumeyes`.
 
-### 3.11 Dropin self-update
+### 3.12 Dropin self-update
 
 - On startup, the manager asks GitHub for the latest release (`releases/latest` via `curl`) and compares `tag_name` with the compiled `CARGO_PKG_VERSION` using `dropin_core::compare_versions`.
 - The update target is chosen from the running installation: `dpkg-query` for `.deb`, `rpm -q` for `.rpm`, or `$APPIMAGE` for AppImage.
@@ -300,9 +310,9 @@ cargo build --release -p dropin -p dropin-helper --features custom-protocol
 Build outputs:
 
 ```text
-dist/dropin_0.2.0_amd64.deb
-dist/dropin-0.2.0-1.x86_64.rpm
-dist/Dropin-0.2.0-x86_64.AppImage
+dist/dropin_0.2.1_amd64.deb
+dist/dropin-0.2.1-1.x86_64.rpm
+dist/Dropin-0.2.1-x86_64.AppImage
 dist/checksums.txt
 dist/SHA256SUMS
 ```
@@ -310,7 +320,7 @@ dist/SHA256SUMS
 deb installation:
 
 ```sh
-sudo apt install ./dist/dropin_0.2.0_amd64.deb
+sudo apt install ./dist/dropin_0.2.1_amd64.deb
 ```
 
 > Increase the version for real releases.
@@ -320,7 +330,6 @@ Package contents:
 - `/usr/bin/dropin`
 - `/usr/lib/dropin/dropin-helper`
 - `/usr/share/applications/dropin.desktop`
-- `/usr/share/applications/dropin-manager.desktop`
 - `/usr/share/mime/packages/dropin.xml`
 - `/usr/share/polkit-1/actions/io.github.dropin.policy`
 - `/etc/xdg/mimeapps.list` (deb only)

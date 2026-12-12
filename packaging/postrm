@@ -1,6 +1,8 @@
 #!/bin/sh
 set -e
 
+rm -f /usr/share/applications/dropin-manager.desktop
+
 if command -v update-desktop-database >/dev/null 2>&1; then
 	update-desktop-database -q /usr/share/applications || true
 fi
