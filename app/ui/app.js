@@ -2580,6 +2580,7 @@
       }
       showScreen("installed");
       await loadInstalled(false);
+      window.DropinSelfUpdate?.startup({ autoInstall: flags.selfUpdateDemo });
       window.DropinUpdates?.load(false);
       if (flags.manageUpdates) {
         switchMode("updates");
@@ -2658,6 +2659,7 @@
   };
   window.DropinUpdates?.init(window.DropinApp);
   window.DropinCleanup?.init(window.DropinApp);
+  window.DropinSelfUpdate?.init(window.DropinApp);
 
   init();
 })();

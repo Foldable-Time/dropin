@@ -6,7 +6,7 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-VERSION="${VERSION:-0.1.0}"
+VERSION="${VERSION:-0.2.0}"
 ARCH="$(dpkg --print-architecture)"
 DIST="$ROOT/dist"
 BIN="$ROOT/target/release/dropin"
@@ -30,7 +30,7 @@ install -Dm644 "$ROOT/data/io.github.dropin.policy" \
 install -Dm644 "$ROOT/THIRD_PARTY_NOTICES.md" "$STAGE/usr/share/doc/dropin/copyright"
 install -Dm644 "$ROOT/README.md" "$STAGE/usr/share/doc/dropin/README.md"
 install -Dm644 "$ROOT/docs/TECHNICAL.md" "$STAGE/usr/share/doc/dropin/TECHNICAL.md"
-install -Dm644 "$ROOT/docs/RELEASE_NOTES_v0.1.0.md" "$STAGE/usr/share/doc/dropin/RELEASE_NOTES.md"
+install -Dm644 "$ROOT/docs/RELEASE_NOTES_v0.2.0.md" "$STAGE/usr/share/doc/dropin/RELEASE_NOTES.md"
 install -Dm644 "$ROOT/app/src-tauri/icons/icon.png" \
 	"$STAGE/usr/share/icons/hicolor/512x512/apps/io.github.dropin.dropin.png"
 

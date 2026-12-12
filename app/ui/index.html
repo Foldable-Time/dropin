@@ -43,6 +43,34 @@
       <button id="tab-install" class="mode-tab" data-i18n="nav.install">Install</button>
     </nav>
 
+    <div id="self-update-banner" class="self-update-banner hidden">
+      <span class="self-update-badge">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 3v14" />
+          <path d="m6 11 6 6 6-6" />
+          <path d="M4 21h16" />
+        </svg>
+      </span>
+      <span class="self-update-copy">
+        <strong id="self-update-title"></strong>
+        <span id="self-update-detail" class="dim"></span>
+      </span>
+      <span class="grow"></span>
+      <button id="self-update-notes" class="btn ghost" data-i18n="selfUpdate.notes">
+        Release notes
+      </button>
+      <button id="self-update-install" class="btn primary" data-i18n="selfUpdate.install">
+        Update Dropin
+      </button>
+      <button id="self-update-dismiss" class="icon-btn" data-i18n-title="selfUpdate.dismiss">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+             stroke-linecap="round" aria-hidden="true">
+          <path d="M6 6l12 12M18 6L6 18" />
+        </svg>
+      </button>
+    </div>
+
     <section id="screen-installed" class="screen hidden">
       <header class="manage-head">
         <div class="manage-title">
@@ -110,6 +138,7 @@
       <footer class="manage-foot">
         <span id="manage-status" class="status dim"></span>
         <span class="grow"></span>
+        <button id="self-update-check" class="link fine"></button>
         <span class="fine" data-i18n="manage.footHint">
           Select the button on the right to uninstall an app
         </span>
@@ -487,6 +516,32 @@
     </div>
   </div>
 
+  <div id="self-update-modal" class="modal hidden">
+    <div class="modal-card update-card">
+      <header class="remove-head">
+        <div id="self-update-orb" class="update-orb"><span id="self-update-spinner"></span></div>
+        <div class="remove-titles">
+          <h2 id="self-update-modal-title" data-i18n="selfUpdate.installing">Updating Dropin</h2>
+          <p id="self-update-modal-sub" class="dim"></p>
+        </div>
+      </header>
+      <div class="bar"><div id="self-update-bar" class="bar-fill indeterminate"></div></div>
+      <pre id="self-update-log" class="remove-log"></pre>
+      <div class="modal-actions">
+        <button id="self-update-copy" class="btn ghost" data-i18n="update.copyLog">
+          Copy log
+        </button>
+        <span class="grow"></span>
+        <button id="self-update-restart" class="btn primary hidden" data-i18n="selfUpdate.restart">
+          Restart Dropin
+        </button>
+        <button id="self-update-close" class="btn ghost hidden" data-i18n="action.close">
+          Close
+        </button>
+      </div>
+    </div>
+  </div>
+
   <div id="toast" class="toast"></div>
 
   <div id="launcher-modal" class="modal hidden">
@@ -527,6 +582,7 @@
   <script src="i18n.js"></script>
   <script src="updates.js"></script>
   <script src="cleanup.js"></script>
+  <script src="self-update.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

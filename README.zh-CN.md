@@ -40,6 +40,7 @@ Dropin 是一个小巧、贴近原生桌面体验的 Linux 软件包管理器，
 - 🧹 **统一卸载** — APT/dpkg、Flatpak、Snap、AppImage
 - 🧺 **批量卸载** — 勾选多个应用，一次处理
 - 🧽 **系统清理** — 清理不再需要的依赖、软件包缓存和 Flatpak 运行时
+- ⬆️ **自动检查更新** — 发现新版本并直接安装
 - 🛡️ **默认安全** — 保护系统必需包，卸载前预览依赖变化
 - 🧼 **保留设置或彻底清除** — 配置和用户数据由你决定
 - 🔎 **搜索与筛选** — 默认显示应用，也可以查看全部软件包
@@ -55,24 +56,24 @@ Dropin 是一个小巧、贴近原生桌面体验的 Linux 软件包管理器，
 ### Debian / Ubuntu / Cutefish（`.deb`）
 
 ```sh
-wget https://github.com/jiehua1995/dropin/releases/download/v0.1.0/dropin_0.1.0_amd64.deb
-sudo apt install ./dropin_0.1.0_amd64.deb
+wget https://github.com/jiehua1995/dropin/releases/download/v0.2.0/dropin_0.2.0_amd64.deb
+sudo apt install ./dropin_0.2.0_amd64.deb
 ```
 
 ### Fedora / openSUSE（`.rpm`）
 
 ```sh
-wget https://github.com/jiehua1995/dropin/releases/download/v0.1.0/dropin-0.1.0-1.x86_64.rpm
-sudo dnf install ./dropin-0.1.0-1.x86_64.rpm
-# openSUSE: sudo zypper install ./dropin-0.1.0-1.x86_64.rpm
+wget https://github.com/jiehua1995/dropin/releases/download/v0.2.0/dropin-0.2.0-1.x86_64.rpm
+sudo dnf install ./dropin-0.2.0-1.x86_64.rpm
+# openSUSE: sudo zypper install ./dropin-0.2.0-1.x86_64.rpm
 ```
 
 ### AppImage（便携版）
 
 ```sh
-wget https://github.com/jiehua1995/dropin/releases/download/v0.1.0/Dropin-0.1.0-x86_64.AppImage
-chmod +x ./Dropin-0.1.0-x86_64.AppImage
-./Dropin-0.1.0-x86_64.AppImage
+wget https://github.com/jiehua1995/dropin/releases/download/v0.2.0/Dropin-0.2.0-x86_64.AppImage
+chmod +x ./Dropin-0.2.0-x86_64.AppImage
+./Dropin-0.2.0-x86_64.AppImage
 ```
 
 > AppImage 只包含 Dropin 本体。系统级安装/卸载仍然需要 `.deb` 或 `.rpm` 提供的 `dropin-helper` 和 polkit policy。用户级 AppImage/Flatpak 管理不需要 root。
@@ -152,6 +153,14 @@ dropin --manage
   <img src="assets/screenshot-cleanup.png" alt="Dropin 系统清理" width="720">
 </p>
 
+### Dropin 自身更新
+
+打开管理界面时，Dropin 会检查 GitHub 上是否有新版本。如果有，会显示更新横幅，点击 **更新 Dropin** 即可。`.deb` 和 `.rpm` 安装会从 GitHub 下载对应安装包、校验 SHA-256、通过 polkit 安装，然后提示重启。AppImage 用户会跳转到发布页面。
+
+<p align="center">
+  <img src="assets/screenshot-self-update.png" alt="Dropin 发现新版本" width="720">
+</p>
+
 ## 🌍 语言
 
 界面语言跟随系统：
@@ -169,7 +178,7 @@ dropin --manage
 - 技术细节、构建、打包、调试和已知限制：[docs/TECHNICAL.md](docs/TECHNICAL.md)
 - 路线图：[docs/ROADMAP.md](docs/ROADMAP.md)
 - 更新日志：[CHANGELOG.md](CHANGELOG.md)
-- Release notes：[docs/RELEASE_NOTES_v0.1.0.md](docs/RELEASE_NOTES_v0.1.0.md)
+- Release notes：[docs/RELEASE_NOTES_v0.2.0.md](docs/RELEASE_NOTES_v0.2.0.md)
 - 参与贡献：[CONTRIBUTING.md](CONTRIBUTING.md)
 - 安全策略：[SECURITY.md](SECURITY.md)
 - 第三方资源：[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)

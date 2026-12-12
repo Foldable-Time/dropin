@@ -40,6 +40,7 @@ Dropin은 특히 Cutefish에 잘 어울리는 작고 네이티브한 느낌의 L
 - 🧹 **한곳에서 제거** — APT/dpkg, Flatpak, Snap, AppImage
 - 🧺 **일괄 제거** — 여러 앱을 선택해 한 번에 제거
 - 🧽 **시스템 정리** — 불필요한 의존성, 패키지 캐시, Flatpak 런타임 정리
+- ⬆️ **자체 업데이트** — 새 Dropin 릴리스를 확인하고 설치
 - 🛡️ **기본 안전성** — 시스템 필수 패키지 보호 및 의존성 미리보기
 - 🧼 **설정 유지 또는 완전히 제거** — 설정과 사용자 데이터를 직접 선택
 - 🔎 **검색 및 필터** — 기본 앱 보기, 선택적 전체 패키지 보기
@@ -55,24 +56,24 @@ Dropin은 특히 Cutefish에 잘 어울리는 작고 네이티브한 느낌의 L
 ### Debian / Ubuntu / Cutefish (`.deb`)
 
 ```sh
-wget https://github.com/jiehua1995/dropin/releases/download/v0.1.0/dropin_0.1.0_amd64.deb
-sudo apt install ./dropin_0.1.0_amd64.deb
+wget https://github.com/jiehua1995/dropin/releases/download/v0.2.0/dropin_0.2.0_amd64.deb
+sudo apt install ./dropin_0.2.0_amd64.deb
 ```
 
 ### Fedora / openSUSE (`.rpm`)
 
 ```sh
-wget https://github.com/jiehua1995/dropin/releases/download/v0.1.0/dropin-0.1.0-1.x86_64.rpm
-sudo dnf install ./dropin-0.1.0-1.x86_64.rpm
-# openSUSE: sudo zypper install ./dropin-0.1.0-1.x86_64.rpm
+wget https://github.com/jiehua1995/dropin/releases/download/v0.2.0/dropin-0.2.0-1.x86_64.rpm
+sudo dnf install ./dropin-0.2.0-1.x86_64.rpm
+# openSUSE: sudo zypper install ./dropin-0.2.0-1.x86_64.rpm
 ```
 
 ### AppImage (휴대용)
 
 ```sh
-wget https://github.com/jiehua1995/dropin/releases/download/v0.1.0/Dropin-0.1.0-x86_64.AppImage
-chmod +x ./Dropin-0.1.0-x86_64.AppImage
-./Dropin-0.1.0-x86_64.AppImage
+wget https://github.com/jiehua1995/dropin/releases/download/v0.2.0/Dropin-0.2.0-x86_64.AppImage
+chmod +x ./Dropin-0.2.0-x86_64.AppImage
+./Dropin-0.2.0-x86_64.AppImage
 ```
 
 > AppImage에는 Dropin 본체만 포함됩니다. 시스템 수준 설치/제거에는 `.deb` 또는 `.rpm`이 제공하는 `dropin-helper`와 polkit policy가 필요합니다. 사용자 수준 AppImage/Flatpak 관리는 root 없이 동작합니다.
@@ -152,6 +153,14 @@ dropin --manage
   <img src="assets/screenshot-cleanup.png" alt="Dropin 시스템 정리" width="720">
 </p>
 
+### Dropin 업데이트
+
+관리 화면을 열면 Dropin이 GitHub에서 새 버전을 확인합니다. 새 버전이 있으면 배너에 버전이 표시되고 **Dropin 업데이트**를 누를 수 있습니다. `.deb` 및 `.rpm` 설치본은 GitHub에서 해당 패키지를 내려받아 SHA-256 체크섬을 확인한 뒤 polkit으로 설치하고 재시작을 안내합니다. AppImage 사용자는 릴리스 페이지로 이동합니다.
+
+<p align="center">
+  <img src="assets/screenshot-self-update.png" alt="Dropin 업데이트 사용 가능" width="720">
+</p>
+
 ## 🌍 언어
 
 앱은 시스템 언어를 따릅니다:
@@ -169,7 +178,7 @@ dropin --manage
 - 기술 세부 사항, 빌드, 패키징, 디버깅 및 제한 사항: [docs/TECHNICAL.md](docs/TECHNICAL.md)
 - 로드맵: [docs/ROADMAP.md](docs/ROADMAP.md)
 - 변경 로그: [CHANGELOG.md](CHANGELOG.md)
-- 릴리스 노트: [docs/RELEASE_NOTES_v0.1.0.md](docs/RELEASE_NOTES_v0.1.0.md)
+- 릴리스 노트: [docs/RELEASE_NOTES_v0.2.0.md](docs/RELEASE_NOTES_v0.2.0.md)
 - 기여: [CONTRIBUTING.md](CONTRIBUTING.md)
 - 보안 정책: [SECURITY.md](SECURITY.md)
 - 타사 리소스: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)

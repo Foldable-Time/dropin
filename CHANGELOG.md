@@ -2,10 +2,11 @@
 
 All notable changes to Dropin are documented here. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project follows [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [0.2.0] - 2026-12-12
 
 ### Added
 
+- **Self-update check**: Dropin detects newer GitHub releases and can download and install the matching `.deb` or `.rpm` package.
 - **Updates tab** for APT, Flatpak (system and user), and Snap.
 - Update one application or all available updates.
 - **Batch uninstall**: select multiple apps, preview combined dependency impact, and remove them sequentially.
@@ -35,6 +36,8 @@ All notable changes to Dropin are documented here. The format is based on [Keep 
 
 - Old helper binaries are detected before removal or update.
 - Updates tab refreshes after installing or removing software.
+
+## [Unreleased]
 
 ## [0.1.0] - 2026-12-12
 

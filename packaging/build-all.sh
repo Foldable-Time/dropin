@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# 构建 v0.1.0 的 release 资产：deb / rpm / AppImage。
+# 构建 v0.2.0 的 release 资产：deb / rpm / AppImage。
 # Flatpak 暂不构建，原因见 docs/TECHNICAL.md 的 Flatpak 说明。
 #
 set -euo pipefail
@@ -25,9 +25,10 @@ fi
 
 (
 	cd dist
-	sha256sum "$(basename "$DEB")" "$(basename "$RPM")" "$(basename "$APPIMAGE")" >SHA256SUMS
+	sha256sum "$(basename "$DEB")" "$(basename "$RPM")" "$(basename "$APPIMAGE")" >checksums.txt
+	cp checksums.txt SHA256SUMS
 )
 
 echo "release assets:"
-ls -lh "$DEB" "$RPM" "$APPIMAGE" dist/SHA256SUMS
+ls -lh "$DEB" "$RPM" "$APPIMAGE" dist/checksums.txt dist/SHA256SUMS
 echo "Flatpak 未构建：Dropin 需要宿主机的 apt/dpkg/pkexec，Flatpak 沙箱默认无法访问。" >&2

@@ -12,9 +12,11 @@ crates/dropin-cli       dropinctl, a command-line debugging tool
 app/src-tauri           Tauri shell: commands, privilege escalation, events, theme, AppImage/launcher
 app/src-tauri/src/updates.rs  update orchestration and event forwarding
 app/src-tauri/src/cleanup.rs  cleanup orchestration and event forwarding
+app/src-tauri/src/self_update.rs  Dropin release check, download, checksum, install
 app/ui                  frontend (plain HTML/CSS/JS, no Node required)
 app/ui/updates.js       update screen and update progress dialog
 app/ui/cleanup.js       cleanup screen and cleanup progress dialog
+app/ui/self-update.js   Dropin update banner and update dialog
 data/                   desktop entries, MIME, polkit policy
 packaging/              deb / rpm / AppImage packaging scripts
 docs/                   technical documentation and release notes
@@ -176,6 +178,16 @@ Execution goes through `--action cleanup` in the helper:
 
 For Flatpak, the app process also runs `flatpak uninstall --unused --user --noninteractive --assumeyes`.
 
+### 3.11 Dropin self-update
+
+- On startup, the manager asks GitHub for the latest release (`releases/latest` via `curl`) and compares `tag_name` with the compiled `CARGO_PKG_VERSION` using `dropin_core::compare_versions`.
+- The update target is chosen from the running installation: `dpkg-query` for `.deb`, `rpm -q` for `.rpm`, or `$APPIMAGE` for AppImage.
+- `.deb` and `.rpm` installations are installable from the UI; AppImage users are sent to the release page.
+- The download goes to `$XDG_CACHE_HOME/dropin/updates` (or `~/.cache/dropin/updates`).
+- If the release contains `checksums.txt`, the SHA-256 checksum is verified before installation.
+- Installation runs `pkexec --disable-internal-agent apt-get install -y --allow-downgrades <deb>` or the RPM equivalent, streams output to the dialog, and offers a restart when finished.
+- The `DROPIN_FAKE_CURRENT` and `DROPIN_FAKE_LATEST` debug-build variables make it possible to preview the banner without publishing a release.
+
 ## 4. Security
 
 - **polkit**: `pkexec` matches a custom action via `org.freedesktop.policykit.exec.path`, so the authentication dialog shows Dropin's description and icon.
@@ -283,21 +295,22 @@ cargo build --release -p dropin -p dropin-helper --features custom-protocol
 
 - `build-rpm.sh` works on Debian/Ubuntu after installing the `rpm` package; it does not require a Fedora host.
 - `build-appimage.sh` packages only Dropin itself; system-level operations still require the helper from deb/rpm.
-- `build-all.sh` writes `dist/SHA256SUMS`.
+- `build-all.sh` writes `dist/checksums.txt` and `dist/SHA256SUMS`.
 
 Build outputs:
 
 ```text
-dist/dropin_0.1.0_amd64.deb
-dist/dropin-0.1.0-1.x86_64.rpm
-dist/Dropin-0.1.0-x86_64.AppImage
+dist/dropin_0.2.0_amd64.deb
+dist/dropin-0.2.0-1.x86_64.rpm
+dist/Dropin-0.2.0-x86_64.AppImage
+dist/checksums.txt
 dist/SHA256SUMS
 ```
 
 deb installation:
 
 ```sh
-sudo apt install ./dist/dropin_0.1.0_amd64.deb
+sudo apt install ./dist/dropin_0.2.0_amd64.deb
 ```
 
 > Increase the version for real releases.
@@ -326,6 +339,9 @@ Package contents:
 - `DROPIN_MANAGE_DETAILS=<id>`: open the details dialog for the given app.
 - `DROPIN_MANAGE_ALL=1`: show all packages by default in the manager.
 - `DROPIN_FORCE_NATIVE=1`: force native window decorations.
+- `DROPIN_FAKE_CURRENT=<version>` / `DROPIN_FAKE_LATEST=<version>`: debug builds only; override the version comparison to preview the self-update banner.
+- `DROPIN_SELF_UPDATE_DRY_RUN=1`: debug builds only; download and verify the update but skip the privileged install.
+- `DROPIN_MANAGE_SELF_UPDATE_DEMO=1`: open the self-update dialog automatically after the startup check.
 - `DROPIN_HELPER=/path/to/dropin-helper`: override the helper path.
 - UI logs are written to stderr with the `[ui]` prefix.
 
@@ -338,6 +354,8 @@ Package contents:
 - No update history yet. Batch removal is executed sequentially, so it is not a single atomic APT transaction.
 - An AppImage custom launcher may point to the original source file if the package is not installed.
 - "Purge everything" for APT only removes detected common user directories; custom paths may remain.
+- The self-update installer covers `.deb` and `.rpm`. AppImage replacement and Flatpak builds are not implemented.
+- The GitHub check requires network access and is best-effort; offline startup silently skips the banner.
 - The portable AppImage includes only Dropin itself. System-level operations need the helper and polkit policy installed by the deb/rpm package.
 
 ## 12. Third-Party Resources

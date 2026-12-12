@@ -40,6 +40,7 @@ Dropin ist ein kleiner Paketmanager mit nativem Desktop-Gefühl — besonders f�
 - 🧹 **Überall deinstallieren** — APT/dpkg, Flatpak, Snap, AppImage
 - 🧺 **Stapel-Deinstallation** — mehrere Apps auswählen und gemeinsam entfernen
 - 🧽 **Systembereinigung** — ungenutzte Abhängigkeiten, Paket-Cache und Flatpak-Runtimes entfernen
+- ⬆️ **Selbstaktualisierung** — erkennt neue Dropin-Releases und installiert sie
 - 🛡️ **Standardmäßig sicher** — geschützte Systempakete und Abhängigkeitsvorschau
 - 🧼 **Einstellungen behalten oder vollständig entfernen** — du entscheidest über Konfiguration und Benutzerdaten
 - 🔎 **Suchen und filtern** — standardmäßig Apps, optional alle Pakete
@@ -55,24 +56,24 @@ Dropin ist ein kleiner Paketmanager mit nativem Desktop-Gefühl — besonders f�
 ### Debian / Ubuntu / Cutefish (`.deb`)
 
 ```sh
-wget https://github.com/jiehua1995/dropin/releases/download/v0.1.0/dropin_0.1.0_amd64.deb
-sudo apt install ./dropin_0.1.0_amd64.deb
+wget https://github.com/jiehua1995/dropin/releases/download/v0.2.0/dropin_0.2.0_amd64.deb
+sudo apt install ./dropin_0.2.0_amd64.deb
 ```
 
 ### Fedora / openSUSE (`.rpm`)
 
 ```sh
-wget https://github.com/jiehua1995/dropin/releases/download/v0.1.0/dropin-0.1.0-1.x86_64.rpm
-sudo dnf install ./dropin-0.1.0-1.x86_64.rpm
-# openSUSE: sudo zypper install ./dropin-0.1.0-1.x86_64.rpm
+wget https://github.com/jiehua1995/dropin/releases/download/v0.2.0/dropin-0.2.0-1.x86_64.rpm
+sudo dnf install ./dropin-0.2.0-1.x86_64.rpm
+# openSUSE: sudo zypper install ./dropin-0.2.0-1.x86_64.rpm
 ```
 
 ### AppImage (portabel)
 
 ```sh
-wget https://github.com/jiehua1995/dropin/releases/download/v0.1.0/Dropin-0.1.0-x86_64.AppImage
-chmod +x ./Dropin-0.1.0-x86_64.AppImage
-./Dropin-0.1.0-x86_64.AppImage
+wget https://github.com/jiehua1995/dropin/releases/download/v0.2.0/Dropin-0.2.0-x86_64.AppImage
+chmod +x ./Dropin-0.2.0-x86_64.AppImage
+./Dropin-0.2.0-x86_64.AppImage
 ```
 
 > Das AppImage enthält nur Dropin selbst. Systemweite Installation/Deinstallation benötigt weiterhin den `dropin-helper` und die polkit-Policy aus dem `.deb` oder `.rpm`. Benutzerbezogene AppImage-/Flatpak-Verwaltung funktioniert ohne root.
@@ -152,6 +153,14 @@ Jede Aktion hat eine eigene Schaltfläche und ein eigenes Protokoll.
   <img src="assets/screenshot-cleanup.png" alt="Dropin-Systembereinigung" width="720">
 </p>
 
+### Dropin aktualisieren
+
+Beim Öffnen der Verwaltung prüft Dropin, ob auf GitHub eine neuere Version verfügbar ist. Falls ja, zeigt ein Banner die Version und **Dropin aktualisieren** an. Die `.deb`- und `.rpm`-Builds laden das passende Paket von GitHub, prüfen die SHA-256-Prüfsumme, installieren es über polkit und bitten um einen Neustart. AppImage-Nutzer werden zur Release-Seite geführt.
+
+<p align="center">
+  <img src="assets/screenshot-self-update.png" alt="Dropin-Update verfügbar" width="720">
+</p>
+
 ## 🌍 Sprachen
 
 Die App folgt der Systemsprache:
@@ -169,7 +178,7 @@ Mit `DROPIN_LANG=zh-CN|zh-TW|de|ko|en` lässt sich die Sprache überschreiben.
 - Technische Details, Build, Packaging, Debugging und Einschränkungen: [docs/TECHNICAL.md](docs/TECHNICAL.md)
 - Roadmap: [docs/ROADMAP.md](docs/ROADMAP.md)
 - Changelog: [CHANGELOG.md](CHANGELOG.md)
-- Release Notes: [docs/RELEASE_NOTES_v0.1.0.md](docs/RELEASE_NOTES_v0.1.0.md)
+- Release Notes: [docs/RELEASE_NOTES_v0.2.0.md](docs/RELEASE_NOTES_v0.2.0.md)
 - Mitwirken: [CONTRIBUTING.md](CONTRIBUTING.md)
 - Sicherheitsrichtlinie: [SECURITY.md](SECURITY.md)
 - Hinweise zu Drittanbieter-Ressourcen: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)

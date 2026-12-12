@@ -40,6 +40,7 @@ Dropin 是一個小巧、貼近原生桌面體驗的 Linux 軟體包管理器，
 - 🧹 **統一解除安裝** — APT/dpkg、Flatpak、Snap、AppImage
 - 🧺 **批次解除安裝** — 勾選多個應用程式，一次處理
 - 🧽 **系統清理** — 清理不再需要的相依性、軟體包快取和 Flatpak 執行環境
+- ⬆️ **自動檢查更新** — 發現新版本並直接安裝
 - 🛡️ **預設安全** — 保護系統必需套件，解除安裝前預覽相依性變化
 - 🧼 **保留設定或徹底清除** — 設定和使用者資料由你決定
 - 🔎 **搜尋與篩選** — 預設顯示應用程式，也可以查看全部軟體包
@@ -55,24 +56,24 @@ Dropin 是一個小巧、貼近原生桌面體驗的 Linux 軟體包管理器，
 ### Debian / Ubuntu / Cutefish（`.deb`）
 
 ```sh
-wget https://github.com/jiehua1995/dropin/releases/download/v0.1.0/dropin_0.1.0_amd64.deb
-sudo apt install ./dropin_0.1.0_amd64.deb
+wget https://github.com/jiehua1995/dropin/releases/download/v0.2.0/dropin_0.2.0_amd64.deb
+sudo apt install ./dropin_0.2.0_amd64.deb
 ```
 
 ### Fedora / openSUSE（`.rpm`）
 
 ```sh
-wget https://github.com/jiehua1995/dropin/releases/download/v0.1.0/dropin-0.1.0-1.x86_64.rpm
-sudo dnf install ./dropin-0.1.0-1.x86_64.rpm
-# openSUSE: sudo zypper install ./dropin-0.1.0-1.x86_64.rpm
+wget https://github.com/jiehua1995/dropin/releases/download/v0.2.0/dropin-0.2.0-1.x86_64.rpm
+sudo dnf install ./dropin-0.2.0-1.x86_64.rpm
+# openSUSE: sudo zypper install ./dropin-0.2.0-1.x86_64.rpm
 ```
 
 ### AppImage（便携版）
 
 ```sh
-wget https://github.com/jiehua1995/dropin/releases/download/v0.1.0/Dropin-0.1.0-x86_64.AppImage
-chmod +x ./Dropin-0.1.0-x86_64.AppImage
-./Dropin-0.1.0-x86_64.AppImage
+wget https://github.com/jiehua1995/dropin/releases/download/v0.2.0/Dropin-0.2.0-x86_64.AppImage
+chmod +x ./Dropin-0.2.0-x86_64.AppImage
+./Dropin-0.2.0-x86_64.AppImage
 ```
 
 > AppImage 只包含 Dropin 本體。系統級安裝/解除安裝仍然需要 `.deb` 或 `.rpm` 提供的 `dropin-helper` 和 polkit policy。使用者級 AppImage/Flatpak 管理不需要 root。
@@ -152,6 +153,14 @@ dropin --manage
   <img src="assets/screenshot-cleanup.png" alt="Dropin 系統清理" width="720">
 </p>
 
+### Dropin 自身更新
+
+開啟管理介面時，Dropin 會檢查 GitHub 上是否有新版本。如果有，會顯示更新橫幅，點擊 **更新 Dropin** 即可。`.deb` 和 `.rpm` 安裝會從 GitHub 下載對應安裝套件、驗證 SHA-256、透過 polkit 安裝，然後提示重新啟動。AppImage 使用者會開啟發行頁面。
+
+<p align="center">
+  <img src="assets/screenshot-self-update.png" alt="Dropin 發現新版本" width="720">
+</p>
+
 ## 🌍 語言
 
 介面語言跟隨系統：
@@ -169,7 +178,7 @@ dropin --manage
 - 技術細節、建置、打包、除錯和已知限制：[docs/TECHNICAL.md](docs/TECHNICAL.md)
 - 路線圖：[docs/ROADMAP.md](docs/ROADMAP.md)
 - 更新日誌：[CHANGELOG.md](CHANGELOG.md)
-- Release notes：[docs/RELEASE_NOTES_v0.1.0.md](docs/RELEASE_NOTES_v0.1.0.md)
+- Release notes：[docs/RELEASE_NOTES_v0.2.0.md](docs/RELEASE_NOTES_v0.2.0.md)
 - 參與貢獻：[CONTRIBUTING.md](CONTRIBUTING.md)
 - 安全策略：[SECURITY.md](SECURITY.md)
 - 第三方資源：[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)

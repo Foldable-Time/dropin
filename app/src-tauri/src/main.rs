@@ -9,6 +9,7 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod cleanup;
+mod self_update;
 mod theme;
 mod updates;
 
@@ -49,6 +50,7 @@ pub(crate) struct AppState {
     pub(crate) removing: AtomicBool,
     pub(crate) updating: AtomicBool,
     pub(crate) cleaning: AtomicBool,
+    pub(crate) self_updating: AtomicBool,
 }
 
 #[derive(Serialize)]
@@ -235,6 +237,7 @@ fn dev_flags() -> serde_json::Value {
         "manageBatch": std::env::var("DROPIN_MANAGE_BATCH").ok(),
         "manageDetails": std::env::var("DROPIN_MANAGE_DETAILS").ok(),
         "manageAll": std::env::var("DROPIN_MANAGE_ALL").is_ok(),
+        "selfUpdateDemo": std::env::var("DROPIN_MANAGE_SELF_UPDATE_DEMO").is_ok(),
     })
 }
 
@@ -1616,6 +1619,7 @@ fn main() {
             removing: AtomicBool::new(false),
             updating: AtomicBool::new(false),
             cleaning: AtomicBool::new(false),
+            self_updating: AtomicBool::new(false),
         })
         .manage(theme::ThemeState(Mutex::new(theme::read())))
         .setup(move |app| {
@@ -1667,6 +1671,11 @@ fn main() {
             updates::update_all,
             cleanup::preview_cleanup,
             cleanup::run_cleanup,
+            self_update::check_dropin_update,
+            self_update::dropin_version,
+            self_update::install_dropin_update,
+            self_update::open_url,
+            self_update::restart_dropin,
             preview_removal,
             remove_app,
             cancel_removal
