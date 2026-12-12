@@ -7,7 +7,7 @@ The first release of Dropin: a local Linux package installer with a lightweight 
 - `dropin_0.1.0_amd64.deb` — Debian / Ubuntu / Cutefish
 - `dropin-0.1.0-1.x86_64.rpm` — Fedora / openSUSE
 - `Dropin-0.1.0-x86_64.AppImage` — portable build
-- `SHA256SUMS` — checksums
+- `checksums.txt` — SHA-256 checksums
 
 ## Notes
 
