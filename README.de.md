@@ -13,7 +13,7 @@
     <img alt="Release" src="https://img.shields.io/github/v/release/jiehua1995/dropin?style=flat-square&color=3584e4">
   </a>
   <a href="https://github.com/jiehua1995/dropin/blob/main/LICENSE">
-    <img alt="License" src="https://img.shields.io/github/license/jiehua1995/dropin?style=flat-square">
+    <img alt="License" src="https://img.shields.io/badge/license-MIT%20%2B%20No--Claude-red?style=flat-square">
   </a>
   <img alt="Platform" src="https://img.shields.io/badge/platform-Linux-2ea44f?style=flat-square">
   <img alt="Desktop" src="https://img.shields.io/badge/desktop-Cutefish-4f9cf7?style=flat-square">
@@ -219,4 +219,4 @@ Issues und Pull Requests sind willkommen. Entwicklungs- und Packaging-Hinweise s
 
 ## 📄 Lizenz
 
-MIT
+[MIT License + No-Claude Clause](LICENSE)

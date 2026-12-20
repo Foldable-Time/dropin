@@ -2,7 +2,7 @@
 name = "dropin"
 version.workspace = true
 edition.workspace = true
-license.workspace = true
+license-file.workspace = true
 description = "A modern installer and software manager for Linux"
 
 [features]

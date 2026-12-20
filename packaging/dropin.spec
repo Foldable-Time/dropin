@@ -2,7 +2,7 @@ Name:           dropin
 Version:        0.2.2
 Release:        1%{?dist}
 Summary:        Universal installer and software manager for Linux
-License:        MIT
+License:        MIT + No-Claude Clause
 URL:            https://github.com/jiehua1995/dropin
 Requires:       webkit2gtk4.1
 Requires:       javascriptcoregtk4.1

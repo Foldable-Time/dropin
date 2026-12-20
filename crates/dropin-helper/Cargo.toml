@@ -2,7 +2,7 @@
 name = "dropin-helper"
 version.workspace = true
 edition.workspace = true
-license.workspace = true
+license-file.workspace = true
 
 [dependencies]
 libc = "0.2"
